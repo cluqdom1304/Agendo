@@ -69,9 +69,16 @@ jobs:
             if ($process.ExitCode -ne 0) { throw "Código $($process.ExitCode): $file" }
           }
 
-          function Open-Agendo {
+          # Espera a la base de datos: el primer arranque de WebView2 en una máquina nueva es lento.
+          function Open-Agendo([string]$folder) {
             $app = Start-Process "$dir\agendo.exe" -PassThru
-            Start-Sleep 12
+            $limit = (Get-Date).AddSeconds(120)
+            while (-not (Test-Path "$env:APPDATA\$folder\agenda.sqlite")) {
+              if ($app.HasExited) { throw 'Agendo se cerró al abrir.' }
+              if ((Get-Date) -gt $limit) { throw "Sin base de datos en $folder" }
+              Start-Sleep 1
+            }
+            Start-Sleep 8
             if ($app.HasExited) { throw 'Agendo se cerró al abrir.' }
             Stop-Process -Id $app.Id -Force
             Start-Sleep 2
@@ -84,7 +91,13 @@ jobs:
           $id = (Get-Content src-tauri\tauri.conf.json -Raw | ConvertFrom-Json).identifier
 
           Install $old "/P /D=$dir"
-          Open-Agendo
+          # Hasta la 3.1.1 la carpeta de datos era otra (D-109); después, la misma.
+          $before = if ([version]((Get-Item "$dir\agendo.exe").VersionInfo.ProductVersion) -lt [version]'3.2.0') { 'com.*.agendo' } else { $id }
+          Open-Agendo $before
+          $data = (Get-Item "$env:APPDATA\$before").FullName
+          "Datos de la versión anterior: $((Get-ChildItem $data).Name -join ', ')"
+          New-Item -ItemType Directory -Force "$data\attachments" | Out-Null
+          Set-Content "$data\attachments\prueba.txt" 'adjunto'
           # Como lo deja Ajustes → «Iniciar con Windows»: actualizar no debe quitarlo.
           $run = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
           Set-ItemProperty $run -Name Agendo -Value "$dir\agendo.exe"
@@ -94,9 +107,14 @@ jobs:
           $entry = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Agendo'
           if ($entry.DisplayVersion -ne $version) { throw "Versión instalada: $($entry.DisplayVersion)" }
           if ($entry.InstallLocation.Trim('"') -ne $dir) { throw "Carpeta: $($entry.InstallLocation)" }
-          Open-Agendo
+          Open-Agendo $id
 
           Get-Content "$env:APPDATA\$id\agendo.log"
-          if (-not (Test-Path "$env:APPDATA\$id\agenda.sqlite")) { throw 'No hay base de datos.' }
+          if ($before -ne $id) {
+            if (-not (Select-String -Path "$env:APPDATA\$id\agendo.log" -Pattern 'datos copiados' -Quiet)) { throw 'No se han copiado los datos.' }
+            if (Select-String -Path "$env:APPDATA\$id\agendo.log" -Pattern 'migration 1 applied' -Quiet) { throw 'Ha empezado con una base vacía.' }
+            if (-not (Test-Path "$env:APPDATA\$id\attachments\prueba.txt")) { throw 'Faltan los adjuntos.' }
+            if (-not (Test-Path "$data\agenda.sqlite")) { throw 'La carpeta anterior no está entera.' }
+          }
           if (Select-String -Path "$env:APPDATA\$id\agendo.log" -Pattern ' ERROR ' -Quiet) { throw 'Hay errores en el registro.' }
           "Actualizada a $version en $dir"
