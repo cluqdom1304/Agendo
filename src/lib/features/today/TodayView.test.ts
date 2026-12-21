@@ -88,6 +88,31 @@ describe("TodayView", () => {
     expect(opened).toEqual(["task:early"]);
   });
 
+  it("shows what was left from earlier days, oldest first and only the first five", async () => {
+    const late = [1, 2, 3, 4, 5, 6].map((day) =>
+      makeTask({
+        id: `v${day}`,
+        title: `Vencida ${day}`,
+        dueDate: `2026-03-0${day}`,
+      }),
+    );
+    const { opened } = await mount(late);
+    const section = screen.getByRole("region", { name: /Vencidas/ });
+    const rows = [...section.querySelectorAll("[data-task-id]")];
+    expect(rows.map((row) => row.getAttribute("data-task-id"))).toEqual([
+      "v1",
+      "v2",
+      "v3",
+      "v4",
+      "v5",
+    ]);
+    expect(
+      screen.getByRole("button", { name: "Ver las 6 vencidas" }),
+    ).toBeTruthy();
+    await fireEvent.click(screen.getByText("Vencida 1"));
+    expect(opened).toEqual(["task:v1"]);
+  });
+
   it("completes a task from its checkbox", async () => {
     const { api } = await mount();
     await fireEvent.click(

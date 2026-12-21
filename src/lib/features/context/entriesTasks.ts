@@ -83,7 +83,7 @@ export function taskEntries(taskId: string, deps: ContextDeps): ContextEntry[] {
       label: t.context.reminder,
       // The reminder panel lives under the row of the list; elsewhere the edit dialog has them.
       run: () =>
-        view.mode === "list"
+        view.section === "tasks"
           ? tasks.toggleReminders(task.id)
           : deps.editTask(task),
     });

@@ -55,6 +55,13 @@
   const heading = $derived(
     block.date === null ? t.tasks.sectionTodo : formatDisplayDate(block.date),
   );
+  const weekdayLong = new Intl.DateTimeFormat("es-ES", { weekday: "long" });
+  /** The weekday beside the date, with «Hoy» first when it is today. */
+  const weekday = $derived.by(() => {
+    if (block.date === null) return "";
+    const name = weekdayLong.format(new Date(`${block.date}T12:00:00`));
+    return block.date === store.today() ? `${t.today.title}, ${name}` : name;
+  });
 </script>
 
 {#snippet taskRow(task: TaskBlock["open"][number])}
@@ -149,7 +156,7 @@
 
 <section class="block" aria-label={heading}>
   {#if block.date !== null}
-    <h3 class="day">{heading}</h3>
+    <h3 class="day">{heading} <span class="weekday">{weekday}</span></h3>
   {/if}
 
   <div class="open">
@@ -200,6 +207,13 @@
     font-size: var(--text-body);
     font-weight: 700;
     font-variant-numeric: tabular-nums;
+  }
+
+  .weekday {
+    margin-left: 6px;
+    color: var(--text-secondary);
+    font-size: 12.5px;
+    font-weight: 500;
   }
 
   .day::first-letter {

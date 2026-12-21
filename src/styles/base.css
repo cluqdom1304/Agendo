@@ -289,6 +289,8 @@ body {
 
 .view {
   display: grid;
+  /* An implicit column grows to its longest unbroken title and pushes the view off the panel. */
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: 28px;
   box-sizing: border-box;

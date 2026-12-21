@@ -49,6 +49,11 @@
     void viewStore.load();
     // Folders, notes and tags changed too; the notes view reads them again if it was loaded.
     if (notesStore.status !== "idle") void notesStore.load();
+    // These three keep what they last read, so a restored copy would show the old data.
+    void eventsStore.refresh();
+    void habitsStore.refresh();
+    void focusStore.load();
+    void settingsStore.load();
   }
 </script>
 

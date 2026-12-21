@@ -22,6 +22,9 @@
   }: Props = $props();
 
   let dialog = $state<HTMLDivElement>();
+  // A text selection that starts in a field and ends outside also clicks the backdrop: only a
+  // press that began there closes, or the drag would throw away what was typed.
+  let pressedBackdrop = false;
 
   const FOCUSABLE =
     'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -67,7 +70,15 @@
 </script>
 
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-<div class="backdrop" class:side onclick={onClose}>
+<div
+  class="backdrop"
+  class:side
+  onmousedown={(event) =>
+    (pressedBackdrop = event.target === event.currentTarget)}
+  onclick={() => {
+    if (pressedBackdrop) onClose();
+  }}
+>
   <div
     bind:this={dialog}
     class="dialog ui-form"

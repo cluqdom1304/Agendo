@@ -713,6 +713,7 @@ export const t = {
       count === 1
         ? "1 tarea vencida de días anteriores."
         : `${count} tareas vencidas de días anteriores.`,
+    allOverdue: (count: number) => `Ver las ${count} vencidas`,
     progress: (done: number, total: number) => `${done} de ${total} hechas`,
   },
   events: {

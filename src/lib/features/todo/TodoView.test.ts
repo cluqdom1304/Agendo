@@ -67,7 +67,7 @@ describe("document layout", () => {
     expect(screen.getByText("POR HACER")).toBeTruthy();
     expect(screen.getByText("AGENDA")).toBeTruthy();
     const days = screen.getAllByRole("heading", { level: 3 });
-    expect(days.map((day) => day.textContent)).toEqual([
+    expect(days.map((day) => day.textContent?.slice(0, 10))).toEqual([
       "12/03/2026",
       "01/03/2026",
     ]);
@@ -464,7 +464,9 @@ describe("row actions", () => {
     });
     await waitFor(() =>
       expect(
-        screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent),
+        screen
+          .getAllByRole("heading", { level: 3 })
+          .map((h) => h.textContent?.slice(0, 10)),
       ).toEqual(["15/03/2026", "01/03/2026"]),
     );
   });
@@ -576,8 +578,10 @@ describe("load states", () => {
     const store = new TasksStore({ api, settleMs: () => 0 });
     await store.load();
     render(TodoView, { store });
-    expect(screen.getByRole("alert").textContent).toContain(
-      "No se pudieron cargar las tareas",
+    expect(
+      screen.getAllByRole("alert").map((alert) => alert.textContent),
+    ).toContainEqual(
+      expect.stringContaining("No se pudieron cargar las tareas"),
     );
     expect(screen.queryByText("Sin tareas")).toBeNull();
     await fireEvent.click(screen.getByRole("button", { name: /Reintentar/ }));

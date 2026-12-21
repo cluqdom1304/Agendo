@@ -336,8 +336,8 @@
     flex: none;
     align-items: center;
     gap: 4px;
-    height: 52px;
-    padding: 0 var(--space-2) 0 var(--space-4);
+    height: 60px;
+    padding: var(--space-2) var(--space-2) 0 var(--space-4);
   }
 
   .titles {

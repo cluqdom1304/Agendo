@@ -219,6 +219,7 @@
         return target.section === "agenda" ? target.date : null;
       },
       openNewTask: (date) => dialogs.openNewTask(date),
+      createNew,
       modalOpen: () => document.querySelector('[aria-modal="true"]') !== null,
     });
   }
@@ -381,7 +382,7 @@
 <SlotTip drag={slotDrag} />
 <TagDragGhost drag={folderDrag} hint={t.notesApp.dragHint} />
 
-{#if viewStore.section === "calendar"}
+{#if viewStore.section !== "tasks"}
   {#if lastDeletion}
     <Toast
       message={t.tasks.deleted}

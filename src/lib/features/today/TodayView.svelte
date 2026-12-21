@@ -9,6 +9,7 @@
   import type { ViewStore } from "../../stores/view.svelte";
   import type { NoteSummary } from "../../types";
   import { addDays } from "../calendar/grid";
+  import { upcomingGroups } from "../upcoming/upcoming";
   import EventRow from "../events/EventRow.svelte";
   import { isScheduled } from "../habits/habits";
   import Checkbox from "../todo/Checkbox.svelte";
@@ -51,6 +52,7 @@
     onPlan,
   }: Props = $props();
   const l = t.today;
+  const OVERDUE_SHOWN = 5;
 
   // A window left open overnight must not keep showing yesterday.
   // svelte-ignore state_referenced_locally
@@ -67,6 +69,10 @@
     month: "long",
   });
   const shortWeekday = new Intl.DateTimeFormat("es-ES", { weekday: "short" });
+  const shortDate = new Intl.DateTimeFormat("es-ES", {
+    day: "numeric",
+    month: "short",
+  });
   const longWeekday = new Intl.DateTimeFormat("es-ES", { weekday: "long" });
   const asDate = (iso: string) => new Date(`${iso}T12:00:00`);
   const capitalize = (text: string) =>
@@ -137,6 +143,11 @@
           a.position - b.position,
       ),
   );
+  /** What was left from earlier days, oldest first; the rest is one click away in «Próximas». */
+  const overdueTasks = $derived(
+    isToday ? upcomingGroups(store.visibleTasks, today).overdue : [],
+  );
+
   const pending = $derived(dayTasks.filter((task) => !task.isCompleted).length);
 
   async function loadPinned() {
@@ -246,6 +257,46 @@
     {/if}
   </section>
 
+  {#if overdueTasks.length > 0}
+    <section class="block" aria-labelledby="today-overdue">
+      <h3 id="today-overdue" class="group-label">
+        {t.upcoming.overdue}
+        <span class="count">{overdueTasks.length}</span>
+      </h3>
+      <ul class="list">
+        {#each overdueTasks.slice(0, OVERDUE_SHOWN) as task (task.id)}
+          <li class="row task" data-task-id={task.id}>
+            <TaskLine
+              title={task.title}
+              priority={task.priority}
+              checklistDone={task.checklistDone}
+              checklistTotal={task.checklistTotal}
+              dateLabel={task.dueDate
+                ? shortDate.format(asDate(task.dueDate))
+                : ""}
+              time={task.dueTime}
+              overdue
+              tagIds={task.tagIds}
+              checkLabel={l.markDone(task.title || t.reminders.untitled) +
+                t.priority.suffix(task.priority)}
+              onToggle={() => void store.setCompleted(task.id, true)}
+              onOpen={() => onOpenTask(task.id)}
+            />
+          </li>
+        {/each}
+      </ul>
+      {#if overdueTasks.length > OVERDUE_SHOWN}
+        <button
+          type="button"
+          class="btn small quiet more"
+          onclick={() => view.setSection("upcoming")}
+        >
+          {l.allOverdue(overdueTasks.length)}
+        </button>
+      {/if}
+    </section>
+  {/if}
+
   {#if dayEvents.length > 0}
     <section class="block" aria-labelledby="today-events">
       <h3 id="today-events" class="group-label">
@@ -306,7 +357,7 @@
     {:else}
       <ul class="list">
         {#each dayTasks as task (task.id)}
-          <li class="row task">
+          <li class="row task" data-task-id={task.id}>
             <TaskLine
               title={task.title}
               priority={task.priority}
@@ -580,8 +631,10 @@
     font-variant-numeric: tabular-nums;
   }
 
+  /* minmax(0, …) lets long titles end in «…» instead of widening every grid above them. */
   .block {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     align-content: start;
     gap: var(--space-2);
     min-width: 0;
@@ -591,6 +644,7 @@
   .list,
   .card {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 2px;
     margin: 0 -12px;
     padding: 0;
@@ -714,6 +768,10 @@
     flex: none;
     color: var(--text-secondary);
     opacity: 0.8;
+  }
+
+  .more {
+    justify-self: start;
   }
 
   .none {

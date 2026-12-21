@@ -28,6 +28,8 @@ export interface ShortcutDeps {
   /** The day a new task starts on, `null` for none. */
   newTaskDate(): string | null;
   openNewTask(date: string | null): void;
+  /** What the «new» button creates in the section shown (a task, an event or a habit). */
+  createNew(): void;
   /** A dialog already on top (settings, a task) owns the keyboard. */
   modalOpen(): boolean;
 }
@@ -49,10 +51,15 @@ export function dispatchShortcut(
     deps.setSection(section);
     return;
   }
-  if (shortcut === "newTask" && isAgenda(deps.section())) {
+  // The notes answer to this shortcut themselves (`NotesView`).
+  if (shortcut === "newTask" && deps.section() !== "notes") {
     if (deps.modalOpen()) return;
     event.preventDefault();
-    deps.openNewTask(deps.mode() === "list" ? deps.newTaskDate() : null);
+    if (isAgenda(deps.section())) {
+      deps.openNewTask(deps.mode() === "list" ? deps.newTaskDate() : null);
+    } else {
+      deps.createNew();
+    }
     return;
   }
   const mode = SHORTCUT_VIEWS[shortcut];

@@ -14,6 +14,7 @@ function setup(section: Section = "tasks", mode: ViewMode = "list") {
     openPalette: vi.fn(),
     newTaskDate: () => "2026-05-01",
     openNewTask: vi.fn(),
+    createNew: vi.fn(),
     modalOpen: () => false,
   } satisfies ShortcutDeps;
   return deps;
@@ -57,10 +58,20 @@ describe("dispatchShortcut", () => {
     expect(deps.openNewTask).not.toHaveBeenCalled();
   });
 
-  it("ignores new task outside the agenda", () => {
+  it.each(["today", "upcoming", "events", "habits", "summary"] as const)(
+    "creates what the section holds in %s",
+    (section) => {
+      const deps = setup(section);
+      expect(press("n", deps).defaultPrevented).toBe(true);
+      expect(deps.createNew).toHaveBeenCalledOnce();
+    },
+  );
+
+  it("leaves the notes to create their own note", () => {
     const deps = setup("notes");
     press("n", deps);
     expect(deps.openNewTask).not.toHaveBeenCalled();
+    expect(deps.createNew).not.toHaveBeenCalled();
   });
 
   it("ignores keys that are not shortcuts", () => {

@@ -1,3 +1,20 @@
+<script lang="ts" module>
+  /** One stack for every notice, whichever view shows it, so two never cover each other. */
+  function stack(node: HTMLElement) {
+    let host = document.querySelector<HTMLElement>("body > .toast-stack");
+    if (!host) {
+      host = document.createElement("div");
+      host.className = "toast-stack";
+      document.body.append(host);
+    }
+    host.append(node);
+    return () => {
+      node.remove();
+      if (host.childElementCount === 0) host.remove();
+    };
+  }
+</script>
+
 <script lang="ts">
   interface Props {
     message: string;
@@ -18,7 +35,12 @@
   }: Props = $props();
 </script>
 
-<div class="toast" class:error={kind === "error"} role="status">
+<div
+  class="toast"
+  class:error={kind === "error"}
+  role={kind === "error" ? "alert" : "status"}
+  {@attach stack}
+>
   <span>{message}</span>
   {#if actionLabel && onAction}
     <button type="button" class="action" onclick={onAction}>
@@ -39,17 +61,25 @@
 </div>
 
 <style>
-  .toast {
+  :global(.toast-stack) {
     position: fixed;
     inset-inline: 0;
     bottom: 20px;
     z-index: 25;
     display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-2);
+    pointer-events: none;
+  }
+
+  .toast {
+    pointer-events: auto;
+    display: flex;
     align-items: center;
     gap: var(--space-2);
     width: fit-content;
     max-width: calc(100vw - 2 * var(--space-4));
-    margin-inline: auto;
     min-height: 38px;
     box-sizing: border-box;
     padding: 5px 6px 5px 18px;

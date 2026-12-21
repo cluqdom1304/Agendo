@@ -20,6 +20,13 @@
   let { store }: Props = $props();
 
   const lastDeletion = $derived(store.undoStack.at(-1));
+  /** Every open task the list shows, dated ones included. */
+  const pendingTotal = $derived(
+    [store.listTodoBlock, ...store.listAgendaBlocks].reduce(
+      (total, block) => total + block.open.length,
+      0,
+    ),
+  );
 
   // A date filter that only matches dated tasks leaves POR HACER out, and «Sin fecha» the days.
   const showTodo = $derived(
@@ -142,7 +149,7 @@
       <div class="view-heading">
         <h2 class="view-title">{t.sidebar.tasks}</h2>
         <p class="view-sub">
-          {t.tasks.pendingCount(store.listTodoBlock.open.length)}
+          {t.tasks.pendingCount(pendingTotal)}
         </p>
       </div>
     </header>

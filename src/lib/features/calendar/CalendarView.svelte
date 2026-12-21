@@ -154,28 +154,8 @@
     <div class="view-heading">
       <h2 class="view-title">{heading}</h2>
     </div>
-    <div class="view-actions">
-      <SegmentedControl
-        label={t.views.label}
-        options={SCALES}
-        value={view.mode}
-        onChange={(mode) => view.setMode(mode)}
-      />
-      <button
-        type="button"
-        class="btn small"
-        onclick={() => void showDailyNote(view.anchor)}
-      >
-        {t.calendar.dailyNote}
-      </button>
-      <button
-        type="button"
-        class="btn small"
-        onclick={() => onNewEvent(view.anchor, null)}
-      >
-        {t.events.newEvent}
-      </button>
-      <span class="gap" aria-hidden="true"></span>
+    <!-- What moves the period sits beside it. -->
+    <div class="view-actions period">
       <button type="button" class="btn small" onclick={() => view.goToToday()}>
         {t.calendar.today}
       </button>
@@ -213,6 +193,28 @@
           /></svg
         ></button
       >
+    </div>
+    <div class="view-actions">
+      <SegmentedControl
+        label={t.views.label}
+        options={SCALES}
+        value={view.mode}
+        onChange={(mode) => view.setMode(mode)}
+      />
+      <button
+        type="button"
+        class="btn small"
+        onclick={() => void showDailyNote(view.anchor)}
+      >
+        {t.calendar.dailyNote}
+      </button>
+      <button
+        type="button"
+        class="btn small"
+        onclick={() => onNewEvent(view.anchor, null)}
+      >
+        {t.events.newEvent}
+      </button>
     </div>
   </header>
 
@@ -286,8 +288,11 @@
     padding: 0 var(--space-4) var(--space-4);
   }
 
+  /* The period stays whole: when both do not fit, the toolbar takes the next line. */
   .nav {
+    flex-wrap: wrap;
     align-items: center;
+    row-gap: var(--space-2);
     padding: var(--space-1) var(--space-2) var(--space-4) var(--space-3);
   }
 
@@ -301,12 +306,18 @@
     padding-top: 0;
   }
 
-  .view-title::first-letter {
-    text-transform: uppercase;
+  .nav .view-heading {
+    flex: 0 0 auto;
+    max-width: 100%;
   }
 
-  .gap {
-    width: var(--space-1);
+  .nav .period {
+    flex: none;
+    margin-right: auto;
+  }
+
+  .view-title::first-letter {
+    text-transform: uppercase;
   }
 
   /* The grid sits on its own card, clipped to the rounded corners. */

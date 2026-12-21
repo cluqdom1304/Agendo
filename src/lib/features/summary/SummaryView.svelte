@@ -284,8 +284,12 @@
     font-variant-numeric: tabular-nums;
   }
 
+  /* Always there for screen readers, but it takes no row until it says something. */
+  .status:empty {
+    position: absolute;
+  }
+
   .status {
-    min-height: 1em;
     margin: 0;
     color: var(--text-secondary);
     font-size: var(--text-caption);
