@@ -82,6 +82,18 @@ El agente registra aquí cualquier bloqueo, ambigüedad de producto o test que n
 - **Estado:** RESUELTO
 - **Resolución humana:** Implementar opción 1. (2026-11-16; implementada en F13-05 sin `COUNT` ni `BYDAY`.)
 
+## B-08 — Nombre propio en el identificador y en lo ya publicado
+- **Fecha:** 2026-12-21
+- **Tarea afectada:** publicación de la 3.2
+- **Tipo:** DECISION_PRODUCTO
+- **Causa:** el identificador de la aplicación (`tauri.conf.json`) contiene un nombre de pila y da nombre a la carpeta de datos. El historial, las etiquetas y los instaladores ya publicados contienen además nombre, correo y rutas.
+- **Opciones:**
+  1. Identificador: cambiarlo con una migración que copie los datos a la carpeta nueva y conserve la antigua. Publicado: retirar los instaladores antiguos y reescribir el historial (exige `push --force` y mover etiquetas, hoy prohibidos).
+  2. Dejar ambos como están.
+- **Recomendación del agente:** cambiar el identificador antes de la 3.2 y retirar los instaladores antiguos; reescribir el historial solo si el correo preocupa.
+- **Estado:** ABIERTO
+- **Resolución humana:**
+
 ---
 
 ## Resueltos

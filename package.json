@@ -10,6 +10,7 @@
     "prepare": "svelte-kit sync || echo ''",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
     "check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
+    "release": "node scripts/release-build.mjs",
     "size": "node scripts/size-check.mjs",
     "audit": "node scripts/bundle-audit.mjs",
     "measure": "powershell -NoProfile -File scripts/measure-startup.ps1",

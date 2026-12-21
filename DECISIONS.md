@@ -709,3 +709,10 @@ Estas decisiones **no** pueden tomarse por el agente. Se siguen en `BLOCKERS.md`
 - **Contexto:** F-04 y D-05 ordenan los días de más lejano a más antiguo y hoy quedaba por debajo de lo futuro.
 - **Decisión:** solo en la vista Tareas: hoy y lo que viene, de más cercano a más lejano; después «Días anteriores», del más reciente al más antiguo. Un día anterior ya terminado se pliega; con algo pendiente siempre se ve. Con un filtro activo no se pliega nada. El orden dentro del día y el formato `DD/MM/YYYY` no cambian, ni el orden del backend ni el de las exportaciones.
 - **Consecuencias:** prevalece sobre F-04 y D-05 en esa vista; `docs/SPEC.md` no se edita.
+
+## D-108 — Nada personal en lo que se publica
+- **Estado:** ACCEPTED (petición del usuario) · **Fecha:** 2026-12-21 · **Validación:** `[A]` búsqueda en archivos, commits, imágenes y ejecutable
+- **Contexto:** Rust guarda en el ejecutable la ruta de cada fuente, con la carpeta del usuario incluida. Los instaladores hasta la 3.1.1 la llevan. Los commits y varios archivos llevaban nombre y correo personales.
+- **Decisión:** los instaladores se generan con `npm run release` (`scripts/release-build.mjs`), que sustituye esas rutas (`--remap-path-prefix`) y falla si el ejecutable contiene la carpeta del usuario o el nombre del equipo. Autoría, licencia y editor: `cluqdom1304`; los commits usan el correo `noreply` de GitHub.
+- **Consecuencias:** el editor cambia en el registro de Windows: al actualizar, quien eligió una carpeta de instalación distinta debe volver a indicarla. No cambia el historial ya publicado ni el identificador de la aplicación (B-08).
+- **Alternativas descartadas:** escribir las rutas en `.cargo/config.toml` (publicaría lo que se quiere ocultar); `trim-paths` de Cargo (no se ha comprobado que esté disponible en la versión estable).

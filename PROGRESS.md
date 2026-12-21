@@ -742,6 +742,7 @@ Solo diseño: sin cambios de datos, IPC ni Rust. Objetivo: acercar toda la inter
 - [x] A3.2-4: la aplicación sigue junto al reloj al cerrar la ventana (D-105), copia semanal por defecto (D-106) y Tareas empieza por hoy (D-107).
 - [x] A3.2-5: página web en `site/` y su publicación en `.github/workflows/pages.yml` (sin publicar); licencia MIT original en `LICENSE` y traducción en `docs/LICENCIA.md`.
 - [x] A3.2-6: una vista que no carga ya no deja en blanco las demás; la etiqueta se oculta en columnas estrechas del calendario.
+- [x] A3.2-7: revisión de datos personales antes de publicar (D-108): fuera de archivos y commits sin publicar; `npm run release` genera el ejecutable sin rutas de este equipo. Pendiente de decisión: B-08.
 - Pendiente `[H]`: V3.2-01..07. Publicar la web después de la 3.2: anuncia los avisos con la ventana cerrada, que la 3.1.1 no tiene. Antes, elegir «GitHub Actions» en Settings → Pages.
 
 ## Versión 3.1.1 (2026-11-28, publicada)
