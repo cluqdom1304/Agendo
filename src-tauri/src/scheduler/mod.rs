@@ -224,10 +224,13 @@ pub async fn run(state: Arc<AppState>, notifier: Arc<dyn Notifier>, sink: Arc<dy
             })
             .await
         };
-        let Ok((returned, wait, failed)) = pass else {
-            log("la vuelta se interrumpió; el scheduler se detiene");
-            return;
-        };
+        // A pass that panicked took the engine with it. Only its retry counters are lost (the
+        // database holds the rest), so a new one goes on: stopping would silence every reminder
+        // until the next start.
+        let (returned, wait, failed) = pass.unwrap_or_else(|error| {
+            log(&format!("la vuelta se interrumpió: {error}"));
+            (Engine::default(), StdDuration::ZERO, true)
+        });
         engine = returned;
         // Consecutive failing rounds wait longer (5 s, 10 s, ... up to a minute), and a wake-up
         // does not cut that wait short: a broken database is not retried on every change.

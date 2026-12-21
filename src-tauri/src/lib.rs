@@ -26,8 +26,10 @@ mod window;
 use std::sync::Arc;
 
 use tauri::{Manager, webview::PageLoadEvent};
+use tauri_plugin_dialog::{DialogExt, MessageDialogKind};
 
 use crate::{
+    error::AppError,
     notify::{TauriFiredSink, TauriNotifier},
     scheduler::clock::SystemClock,
     state::AppState,
@@ -73,12 +75,66 @@ pub(crate) fn data_dir<R: tauri::Runtime>(
     ))
 }
 
+/// A second launch brings the open window forward instead of running a second scheduler over the
+/// same database, which would repeat every reminder (D-104). Debug builds are left out: they have
+/// their own data (D-53) and must be able to run beside the installed app.
+#[cfg(all(windows, not(debug_assertions)))]
+fn single_instance(builder: tauri::Builder<tauri::Wry>) -> tauri::Builder<tauri::Wry> {
+    builder.plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+        if let Some(window) = app.get_webview_window("main") {
+            let _ = window.show();
+            let _ = window.unminimize();
+            let _ = window.set_focus();
+        }
+    }))
+}
+
+#[cfg(not(all(windows, not(debug_assertions))))]
+fn single_instance(builder: tauri::Builder<tauri::Wry>) -> tauri::Builder<tauri::Wry> {
+    builder
+}
+
+/// What the user reads when the data cannot be opened: why, where it is, and that it is intact.
+fn startup_failure_text(error: &AppError, dir: &std::path::Path) -> String {
+    format!(
+        "Agendo no ha podido abrir tus datos y se va a cerrar. No se ha borrado nada.\n\n\
+         Motivo: {}\n\nCarpeta de datos: {}\n\n\
+         Haz una copia de esa carpeta antes de cambiar nada en ella. Si tienes copias \
+         automáticas, están en la subcarpeta «{}».",
+        error.message(),
+        dir.display(),
+        autobackup::DIR_NAME
+    )
+}
+
+/// Without a console a failed start would look like nothing happening: log it, say it in a
+/// native dialog and only then exit. The dialog waits on its own thread because the event loop
+/// has to keep running to draw it.
+fn report_startup_failure(app: &tauri::App, error: &AppError, dir: &std::path::Path) {
+    applog::error("app", &format!("no se pudieron abrir los datos: {error}"));
+    applog::flush();
+    if let Some(window) = app.get_webview_window("main") {
+        let _ = window.hide();
+    }
+    let handle = app.handle().clone();
+    let text = startup_failure_text(error, dir);
+    std::thread::spawn(move || {
+        handle
+            .dialog()
+            .message(text)
+            .title("Agendo")
+            .kind(MessageDialogKind::Error)
+            .blocking_show();
+        handle.exit(1);
+    });
+}
+
 // Si Tauri no puede arrancar no hay estado recuperable: abortar con mensaje es correcto.
 #[allow(clippy::expect_used)]
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     startup::init();
-    tauri::Builder::default()
+    single_instance(tauri::Builder::default())
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_dialog::init())
@@ -91,15 +147,24 @@ pub fn run() {
             applog::init(&dir.join(applog::LOG_FILE), Arc::new(SystemClock));
             applog::info("app", concat!("start, version ", env!("CARGO_PKG_VERSION")));
             let path = dir.join(DATABASE_FILE);
-            let state = AppState::open(&path, Arc::new(SystemClock))?;
-            let state = Arc::new(state);
+            let state = match AppState::open(&path, Arc::new(SystemClock)) {
+                Ok(state) => Arc::new(state),
+                Err(error) => {
+                    report_startup_failure(app, &error, &dir);
+                    return Ok(());
+                }
+            };
             // Files that no note uses any more (past a grace period) are removed at start-up; a
             // failure here is not worth stopping the app for, the next start tries again.
-            if let Ok(dir) = commands::attachments::dir(app.handle()) {
-                let _ = attachments::collect_orphans(&state, &dir);
+            if let Ok(dir) = commands::attachments::dir(app.handle())
+                && let Err(error) = attachments::collect_orphans(&state, &dir)
+            {
+                applog::warn("attachments", &format!("limpieza pendiente: {error}"));
             }
             // A focus session that ran out, or was paused, while the app was closed ends here.
-            let _ = services::focus::recover_orphans(&state);
+            if let Err(error) = services::focus::recover_orphans(&state) {
+                applog::warn("focus", &format!("sesión sin recuperar: {error}"));
+            }
             app.manage(Arc::clone(&state));
             tauri::async_runtime::spawn(autobackup::run(Arc::clone(&state), data_dir(app)?));
             let handle = app.handle().clone();
@@ -233,6 +298,26 @@ pub fn run() {
                 applog::flush();
             }
         });
+}
+
+#[cfg(test)]
+mod startup_failure_tests {
+    use super::{AppError, startup_failure_text};
+
+    #[test]
+    fn the_message_says_why_where_and_that_nothing_was_deleted() {
+        let error = AppError::Db("el archivo está dañado".into());
+        let text = startup_failure_text(&error, std::path::Path::new("datos"));
+        for part in [
+            "el archivo está dañado",
+            "datos",
+            "No se ha borrado nada",
+            "backups",
+        ] {
+            assert!(text.contains(part), "{part}: {text}");
+        }
+        assert!(!text.contains("DB:"), "the code is not for the user");
+    }
 }
 
 #[cfg(test)]

@@ -416,6 +416,51 @@ async fn the_loop_fires_after_a_wake_up_without_waiting_for_the_cap() {
     assert_eq!(notifier.titles(), ["Aviso"]);
 }
 
+/// Breaks the first notification with a panic, like a bug in the platform's notifier would.
+#[derive(Default)]
+struct PanicOnce {
+    panicked: std::sync::atomic::AtomicBool,
+    inner: FakeNotifier,
+}
+
+impl Notifier for PanicOnce {
+    fn show(&self, notification: &Notification) -> Result<(), AppError> {
+        if !self
+            .panicked
+            .swap(true, std::sync::atomic::Ordering::SeqCst)
+        {
+            panic!("notifier bug");
+        }
+        self.inner.show(notification)
+    }
+}
+
+/// D-104: one broken pass must not silence every reminder until the next start. The reminder was
+/// rolled back with the pass, so it sounds on the retry (5 s later).
+#[tokio::test]
+async fn the_loop_goes_on_after_a_pass_that_panicked() {
+    let (state, _) = test_state();
+    let state = Arc::new(state);
+    let notifier = Arc::new(PanicOnce::default());
+    add_task(&state, "t1", "Aviso");
+    add_reminder(&state, "r1", "t1", "2026-03-10T09:59:00Z");
+
+    let handle = tokio::spawn(run(
+        Arc::clone(&state),
+        Arc::clone(&notifier) as Arc<dyn Notifier>,
+        Arc::new(FakeSink::default()) as Arc<dyn FiredSink>,
+    ));
+    for _ in 0..200 {
+        if !notifier.inner.titles().is_empty() {
+            break;
+        }
+        tokio::time::sleep(StdDuration::from_millis(50)).await;
+    }
+    assert!(!handle.is_finished(), "the loop stopped");
+    handle.abort();
+    assert_eq!(notifier.inner.titles(), ["Aviso"]);
+}
+
 /// A4-05: closing the app ends the loop on its own instead of waiting out its sleep.
 #[tokio::test]
 async fn the_loop_ends_when_the_app_begins_to_close() {

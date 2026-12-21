@@ -100,4 +100,4 @@ Las contribuciones son bienvenidas. Antes de abrir un PR ejecuta la batería de 
 
 ## Licencia
 
-Distribuido bajo la licencia [MIT](LICENSE.md). © 2026 Cristian Luque Domínguez.
+Distribuido bajo la licencia [MIT](LICENSE.md). © 2026 cluqdom1304.

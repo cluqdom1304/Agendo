@@ -2,7 +2,7 @@
 name = "agendo"
 version = "3.1.1"
 description = "Agenda y editor de notas de escritorio, 100 % local."
-authors = ["Cristian Luque Domínguez"]
+authors = ["cluqdom1304"]
 edition = "2024"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
@@ -40,6 +40,7 @@ zip = { version = "9.5.1", default-features = false, features = ["deflate"] }
 
 [target.'cfg(windows)'.dependencies]
 window-vibrancy = "0.8.1"
+tauri-plugin-single-instance = { version = "2", default-features = false }
 
 
 # Read the optimization guideline for more details: https://tauri.app/concept/size/#cargo-configuration
