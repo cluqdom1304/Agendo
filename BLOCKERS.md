@@ -82,6 +82,10 @@ El agente registra aquí cualquier bloqueo, ambigüedad de producto o test que n
 - **Estado:** RESUELTO
 - **Resolución humana:** Implementar opción 1. (2026-11-16; implementada en F13-05 sin `COUNT` ni `BYDAY`.)
 
+---
+
+## Resueltos
+
 ## B-08 — Nombre propio en el identificador y en lo ya publicado
 - **Fecha:** 2026-12-21
 - **Tarea afectada:** publicación de la 3.2
@@ -91,12 +95,8 @@ El agente registra aquí cualquier bloqueo, ambigüedad de producto o test que n
   1. Identificador: cambiarlo con una migración que copie los datos a la carpeta nueva y conserve la antigua. Publicado: retirar los instaladores antiguos y reescribir el historial (exige `push --force` y mover etiquetas, hoy prohibidos).
   2. Dejar ambos como están.
 - **Recomendación del agente:** cambiar el identificador antes de la 3.2 y retirar los instaladores antiguos; reescribir el historial solo si el correo preocupa.
-- **Estado:** ABIERTO
-- **Resolución humana:**
-
----
-
-## Resueltos
+- **Estado:** RESUELTO
+- **Resolución humana:** 2026-12-21: cambiar el identificador (D-109); retirar los instaladores anteriores cuando la 3.2.0 esté publicada; no reescribir el historial.
 
 ## B-06 — Avisos con la ventana cerrada
 - **Fecha:** 2026-12-21

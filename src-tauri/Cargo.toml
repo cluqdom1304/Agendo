@@ -1,6 +1,6 @@
 [package]
 name = "agendo"
-version = "3.1.1"
+version = "3.2.0"
 description = "Agenda y editor de notas de escritorio, 100 % local."
 authors = ["cluqdom1304"]
 edition = "2024"

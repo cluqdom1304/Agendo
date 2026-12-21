@@ -240,7 +240,7 @@ Movimiento y fluidez
 - [H] Con MiAgendaApp instalada: Ajustes → «Crear copia…» y guardar el `.sqlite`; después desinstalarla.
 - [H] Instalar Agendo: el título de ventana, el acceso directo, «Aplicaciones instaladas» y el ejecutable muestran «Agendo»; arranca con la lista vacía.
 - [H] Ajustes → «Restaurar copia…» con el `.sqlite` guardado: reaparecen todas las tareas, etiquetas, notas y recordatorios.
-- [H] La base nueva está en `%APPDATA%\com.cristian.agendo\agenda.sqlite`.
+- [H] La base nueva está en `%APPDATA%\com.<nombre>.agendo\agenda.sqlite`.
 
 ## Notas V2 — Fases 8, 9 y 10 (`[H]`, pendientes de validar en Windows 11)
 - [ ] Pulsar «Notas» en la barra superior (o `Ctrl+Mayús+2`) cambia de sección con una transición suave; `Ctrl+Mayús+1` vuelve a la Agenda. La sección, carpeta y nota abiertas se recuerdan al reiniciar.
@@ -528,6 +528,7 @@ Orden sugerido; las secciones «Auditoría A2–A4», «A6–A12», «A8» y «A
 - [ ] V3.2-04 `[H]`: seleccionar texto en un diálogo arrastrando hasta fuera no lo cierra; pulsar fuera, sí.
 - [ ] V3.2-05 `[H]`: cerrar la ventana la primera vez muestra «Agendo sigue abierto»; el icono junto al reloj la trae con un clic y su menú abre y sale. Un aviso programado suena con la ventana cerrada.
 - [ ] V3.2-06 `[H]`: con Agendo solo en el icono, apagar o reiniciar Windows no se bloquea, e instalar una versión encima funciona.
+- [ ] V3.2-08 `[H]`: instalar la 3.2.0 encima de la 3.1.1, sin desinstalar: al abrir están todas las tareas, notas, imágenes y ajustes; la carpeta antigua sigue ahí; un aviso de Windows suena y al pulsarlo abre Agendo.
 - [ ] V3.2-07 `[H]`: en Tareas, hoy sale primero, las vencidas siguen a la vista y «Ver días terminados» enseña el resto.
 
 ## Versión 3.1.1

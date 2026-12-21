@@ -90,7 +90,7 @@ Una tarea **no** se marca como hecha si cualquiera de estos comandos falla. Si u
 - Añadir telemetría, analítica o llamadas de red desde la aplicación.
 - Saltarse hooks de git (`--no-verify`) o hacer `git push --force` sobre `main`.
 - Dar por hecho que la UI funciona en Windows: esa verificación es `[H]`.
-- Hacer que una compilación de depuración (`tauri dev`, `cargo run`) abra la carpeta de datos real `%APPDATA%\com.cristian.agendo`: desarrollo usa `com.cristian.agendo.dev` (D-53) y solo release usa la real.
+- Hacer que una compilación de depuración (`tauri dev`, `cargo run`) abra la carpeta de datos real `%APPDATA%\io.github.cluqdom1304.agendo`: desarrollo usa `io.github.cluqdom1304.agendo.dev` (D-53) y solo release usa la real.
 
 ## 8. Entorno del agente
 

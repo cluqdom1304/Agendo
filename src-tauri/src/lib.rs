@@ -11,6 +11,7 @@ pub mod domain;
 pub mod error;
 pub mod exchange;
 pub mod ids;
+mod legacy_data;
 pub mod notify;
 #[cfg(test)]
 mod parity_tests;
@@ -143,6 +144,16 @@ pub fn run() {
             let dir = data_dir(app)?;
             applog::init(&dir.join(applog::LOG_FILE), Arc::new(SystemClock));
             applog::info("app", concat!("start, version ", env!("CARGO_PKG_VERSION")));
+            match legacy_data::import(&dir) {
+                Ok(Some(old)) => {
+                    applog::info("app", &format!("datos copiados de {}", old.display()))
+                }
+                Ok(None) => {}
+                Err(error) => {
+                    report_startup_failure(app, &error, dir.parent().unwrap_or(&dir));
+                    return Ok(());
+                }
+            }
             let path = dir.join(DATABASE_FILE);
             let state = match AppState::open(&path, Arc::new(SystemClock)) {
                 Ok(state) => Arc::new(state),
@@ -328,7 +339,7 @@ mod data_dir_tests {
     use std::path::PathBuf;
 
     fn profile() -> PathBuf {
-        PathBuf::from("AppData").join("com.cristian.agendo")
+        PathBuf::from("AppData").join("io.github.cluqdom1304.agendo")
     }
 
     #[test]
@@ -341,7 +352,7 @@ mod data_dir_tests {
         let dir = resolve_data_dir(None, profile(), true);
         assert_eq!(
             dir,
-            PathBuf::from("AppData").join("com.cristian.agendo.dev")
+            PathBuf::from("AppData").join("io.github.cluqdom1304.agendo.dev")
         );
         assert_ne!(dir, profile());
     }
