@@ -377,7 +377,7 @@ Function PageLeaveReinstall
       ReadRegStr $R1 HKLM "$R6" "UninstallString"
       ExecWait '$R1' $0
     ${Else}
-      ReadRegStr $4 SHCTX "${MANUPRODUCTKEY}" ""
+      Call FindPreviousInstallDir
       ReadRegStr $R1 SHCTX "${UNINSTKEY}" "UninstallString"
       ${IfThen} $UpdateMode = 1 ${|} StrCpy $R1 "$R1 /UPDATE" ${|} ; append /UPDATE
       ${IfThen} $PassiveMode = 1 ${|} StrCpy $R1 "$R1 /P" ${|} ; append /P
@@ -947,8 +947,24 @@ Section Uninstall
   ${EndIf}
 SectionEnd
 
-Function RestorePreviousInstallLocation
+; Agendo: sets $4 to the folder of the installed version, or to "" if there is none.
+; ${MANUPRODUCTKEY} carries the publisher, which changed in 3.2.0 (D-108): earlier versions are
+; only found through the uninstall entry, where the path is quoted.
+Function FindPreviousInstallDir
   ReadRegStr $4 SHCTX "${MANUPRODUCTKEY}" ""
+  ${If} $4 == ""
+    ReadRegStr $4 SHCTX "${UNINSTKEY}" "InstallLocation"
+    Push $5
+    StrCpy $5 $4 1
+    ${If} $5 == '"'
+      StrCpy $4 $4 -1 1
+    ${EndIf}
+    Pop $5
+  ${EndIf}
+FunctionEnd
+
+Function RestorePreviousInstallLocation
+  Call FindPreviousInstallDir
   StrCmp $4 "" +2 0
     StrCpy $INSTDIR $4
 FunctionEnd
