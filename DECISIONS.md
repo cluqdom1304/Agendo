@@ -685,3 +685,9 @@ Estas decisiones **no** pueden tomarse por el agente. Se siguen en `BLOCKERS.md`
 - **Estado:** ACCEPTED (ordenado por el usuario el 2026-11-25) · **Fecha:** 2026-11-25 · **Validación:** `[A]` tests de arranque; `[H]` V3.1.0-04
 - **Decisión:** al arrancar, una sesión sin fin cuyo tiempo previsto no ha pasado sigue en marcha y el tiempo con la app cerrada cuenta. Si ya pasó, se cierra a su hora prevista sin notificación tardía. Si estaba en pausa, se cierra donde empezó la pausa, como hasta ahora (D-99).
 - **Sustituye:** la parte de D-97 que cerraba toda sesión abierta al arrancar. Corrige la discrepancia con `docs/manual-pruebas.md` (Fase 25).
+
+## D-104 — Instancia única y arranque que no falla en silencio
+- **Estado:** PROPOSED · **Fecha:** 2026-12-21 · **Validación:** `[A]` tests de Rust y prueba con la versión release en Windows 11 sobre datos temporales
+- **Contexto:** se podían abrir dos ventanas sobre la misma base (dos planificadores, avisos repetidos), y con la base dañada el proceso moría sin decir nada.
+- **Decisión:** dependencia nueva `tauri-plugin-single-instance` 2.5.5 (oficial de Tauri, sin features): el segundo arranque trae al frente la ventana abierta. Solo en release, para que desarrollo pueda convivir con la instalada (D-53). Si los datos no se pueden abrir, se registra y se muestra un diálogo nativo con el motivo y la carpeta. Una vuelta del planificador que entra en pánico ya no lo detiene: sigue con la espera creciente de D-66.
+- **Alternativas descartadas:** un archivo de bloqueo propio (queda huérfano si el proceso muere y no trae la ventana al frente); un mutex con `windows-sys` a mano (código `unsafe` para lo que ya hace el plugin).

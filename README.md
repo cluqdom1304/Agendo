@@ -6,9 +6,21 @@ Agenda y editor de notas de escritorio para Windows 11. Combina la estructura de
 
 **Principios:** 100 % local, sin cuentas, sin telemetría, sin red, ligera y con recordatorios que no se pierden.
 
+[![CI](https://github.com/cluqdom1304/Agendo/actions/workflows/ci.yml/badge.svg)](https://github.com/cluqdom1304/Agendo/actions/workflows/ci.yml)
+
+## Descargar
+
+Descarga el instalador (`.exe`) de la [última versión](https://github.com/cluqdom1304/Agendo/releases/latest). Requiere Windows 11. No está firmado, así que SmartScreen puede avisar al abrirlo.
+
 ---
 
 ## Características
+
+![Vista Hoy de Agendo](docs/img/hoy.png)
+
+| Calendario | Notas |
+|---|---|
+| ![Calendario semanal](docs/img/calendario.png) | ![Editor de notas en tema oscuro](docs/img/notas.png) |
 
 - **Tareas y notas:** crea, edita, completa y elimina (papelera de 30 días y deshacer de 5 s).
 - **POR HACER y AGENDA:** tareas sin fecha con orden manual y bloques por día con hora opcional.
@@ -60,7 +72,7 @@ Detalle completo en `docs/SPEC.md` (§3) y decisiones en `DECISIONS.md`.
 ## Puesta en marcha
 
 ```bash
-git clone <url-del-repositorio> agendo
+git clone https://github.com/cluqdom1304/Agendo.git agendo
 cd agendo
 npm install
 npm run tauri dev

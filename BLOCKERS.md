@@ -82,6 +82,30 @@ El agente registra aquí cualquier bloqueo, ambigüedad de producto o test que n
 - **Estado:** RESUELTO
 - **Resolución humana:** Implementar opción 1. (2026-11-16; implementada en F13-05 sin `COUNT` ni `BYDAY`.)
 
+## B-06 — Avisos con la ventana cerrada
+- **Fecha:** 2026-12-21
+- **Tarea afectada:** auditoría 3.2
+- **Tipo:** DECISION_PRODUCTO
+- **Causa:** el planificador vive en el proceso: al cerrar la ventana no suena nada hasta volver a abrir (se recuperan los de las últimas 24 h).
+- **Opciones:**
+  1. Cerrar deja la aplicación en la bandeja del sistema, con «Salir» en su menú y un ajuste para desactivarlo.
+  2. Dejarlo como está y avisarlo en Ajustes.
+- **Recomendación del agente:** opción 1.
+- **Estado:** ABIERTO
+- **Resolución humana:**
+
+## B-07 — Orden de la agenda y copia automática por defecto
+- **Fecha:** 2026-12-21
+- **Tarea afectada:** auditoría 3.2
+- **Tipo:** DECISION_PRODUCTO
+- **Causa:** F-04 ordena los días de más lejano a más antiguo, así que hoy queda por debajo; y la copia automática (D-61) viene desactivada.
+- **Opciones:**
+  1. Hoy primero, luego lo siguiente y lo pasado plegado; copia semanal activada por defecto.
+  2. Dejar ambas como están.
+- **Recomendación del agente:** opción 1.
+- **Estado:** ABIERTO
+- **Resolución humana:**
+
 ---
 
 ## Resueltos

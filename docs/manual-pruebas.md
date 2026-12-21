@@ -521,6 +521,12 @@ Orden sugerido; las secciones «Auditoría A2–A4», «A6–A12», «A8» y «A
 - **Fase 27 — cierre:** abrir con una base real de la 2.0.3 y comprobar que no se pierde nada; N-01, N-02 y `npm run e2e`.
 
 
+## Auditoría 3.2
+- [ ] V3.2-01 `[H]`: con Agendo instalado y minimizado, abrirlo otra vez desde el menú Inicio: vuelve la ventana que había y no aparece otra.
+- [ ] V3.2-02 `[H]`: en Hoy se ven las vencidas; borrar una con el botón derecho ofrece «Deshacer» y la recupera. `Ctrl+N` crea desde todas las secciones.
+- [ ] V3.2-03 `[H]`: restaurar una copia con eventos y hábitos distintos: se ven los de la copia sin reiniciar.
+- [ ] V3.2-04 `[H]`: seleccionar texto en un diálogo arrastrando hasta fuera no lo cierra; pulsar fuera, sí.
+
 ## Versión 3.1.1
 - [ ] V3.1.1-01 `[H]`: con la ventana al mínimo (720×480) recorrer Hoy, Próximas, Bandeja abierta, Calendario (Mes, Semana, Día), Eventos, Hábitos, Resumen, Notas y Ajustes: nada se sale por la derecha ni queda cortado abajo, las barras de herramientas pasan a otra línea y no hay barra de desplazamiento horizontal. Repetir maximizada y con escala al 125 % y 150 %.
 - [ ] V3.1.1-02 `[H]`: títulos, carpetas, etiquetas y eventos con nombres muy largos terminan en «…» en la paleta, la lista de notas, el menú de etiquetas, las sugerencias `#` y `[[`, el historial y las cabeceras del calendario.

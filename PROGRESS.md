@@ -734,6 +734,13 @@ Solo diseño: sin cambios de datos, IPC ni Rust. Objetivo: acercar toda la inter
 - 2026-11-19 · Carril de datos integrado (A2–A4; migraciones 012–014, esquema 14; D-62 a D-66). Mejoras medidas a 50 000 filas: FTS 21,9 ms→44 µs, agenda con recordatorios 13,4 s→0,1 s, ventana de notas 75→0,3 ms. Pool de 3 lectores, ENEX y `.agendo` en flujo, apagado ordenado. Rust 491 tests, TS 695.
 - 2026-11-19 · Integrados el carril frontend (A6-01, A8 tareas/calendario, A11 TS) y el de Rust (A5 registro propio D-90, A7-01..04: módulos divididos y `services/`). Tests de tiempos: causa real = sobresuscripción de hilos; `RUST_TEST_THREADS=8` (suite Rust 10,5 s → 4,7 s, estable). Rust 498 tests, TS 699.
 
+## Auditoría 3.2 (2026-12-21, rama `auditoria-3.2`, sin publicar)
+- [x] A3.2-1: auditoría de interfaz, backend y repositorio con la aplicación real; hallazgos, plan de GitHub Pages y estudio de migración a Rust en `docs/AUDITORIA-3.2.md`.
+- [x] A3.2-2: corregidos U-1 a U-11, B-1 a B-4 y S-1 (D-104).
+- [x] A3.2-3: CI en `.github/workflows/ci.yml` (sin ejecutar en GitHub hasta que se suba).
+- N-01 y N-02 medidos por primera vez: 28 ms de mediana y 36,1 MB en el proceso principal (440 MB con WebView2).
+- Pendiente `[H]`: V3.2-01..04. Decisiones pendientes: B-06, B-07.
+
 ## Versión 3.1.1 (2026-11-28, publicada)
 - [x] V3.1.1-1: auditoría UI/UX de todos los módulos (shell, paleta, menús, ajustes, etiquetas, tareas, Hoy, Próximas, Bandeja, Planificar, calendario, eventos, hábitos, resumen y notas). Solo estilo, maquetación y accesibilidad; sin cambios de lógica, atajos ni datos. 51 ficheros.
   - **Ventana pequeña (720×480):** las barras de las vistas (`.view-actions`) se encogen y pasan a otra línea; la barra superior oculta el nombre de la tarea en enfoque por debajo de 880 px; la paleta, el mes del calendario, la celda de todo el día de Semana, la barra de selección, el editor de recordatorios y los formularios de tarea, evento y hábito ya no se salen; la Bandeja usa `clamp(248px, 30vw, 290px)`; las listas de sugerencias del editor no se salen por la derecha.
