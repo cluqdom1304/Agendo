@@ -345,6 +345,13 @@ Function PageLeaveReinstall
     Goto reinst_done
   ${EndIf}
 
+  ; Agendo: the only file installed is the executable, so it is written over the old one. Running
+  ; the old uninstaller first could fail in the middle of an update, and it also removed the
+  ; entry that starts the app with Windows.
+  ${If} $PassiveMode = 1
+    Goto reinst_done
+  ${EndIf}
+
   ; $R0 holds whether same(0)/upgrading(1)/downgrading(-1) version
   ; $R1 holds the radio buttons state:
   ;   1 => first choice was selected

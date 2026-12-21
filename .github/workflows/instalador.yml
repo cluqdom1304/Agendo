@@ -85,7 +85,11 @@ jobs:
 
           Install $old "/P /D=$dir"
           Open-Agendo
+          # Como lo deja Ajustes → «Iniciar con Windows»: actualizar no debe quitarlo.
+          $run = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
+          Set-ItemProperty $run -Name Agendo -Value "$dir\agendo.exe"
           Install $new '/P'
+          if (-not (Get-ItemProperty $run).Agendo) { throw 'Se ha perdido el inicio con Windows.' }
 
           $entry = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Agendo'
           if ($entry.DisplayVersion -ne $version) { throw "Versión instalada: $($entry.DisplayVersion)" }
