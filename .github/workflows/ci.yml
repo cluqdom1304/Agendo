@@ -1,0 +1,72 @@
+# La batería de CLAUDE.md §4 en cada push a main y en cada pull request.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  frontend:
+    name: Interfaz
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run check
+      - run: npm run test
+      - run: npm run build
+      - run: npm run size
+      # Solo lo que llega al usuario: las herramientas de desarrollo no se distribuyen.
+      - run: npm audit --omit=dev
+
+  backend:
+    name: Rust (Windows)
+    # Windows porque la aplicación es solo para Windows: así compila también el código nativo.
+    runs-on: windows-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: src-tauri
+    steps:
+      # Los tests comparan textos byte a byte: sin conversión a CRLF.
+      - run: git config --global core.autocrlf false
+        working-directory: .
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+      - run: rustup toolchain install stable --profile minimal --component rustfmt,clippy --no-self-update
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            src-tauri/target
+          key: rust-${{ runner.os }}-${{ hashFiles('src-tauri/Cargo.lock') }}
+          restore-keys: rust-${{ runner.os }}-
+      # tauri::generate_context! necesita la interfaz compilada.
+      - run: npm ci && npm run build
+        working-directory: .
+        shell: bash
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets --locked -- -D warnings
+      - run: cargo test --locked
+        env:
+          # Los límites de tiempo de scale_tests fallan si compiten entre sí en pocos núcleos.
+          RUST_TEST_THREADS: 2
