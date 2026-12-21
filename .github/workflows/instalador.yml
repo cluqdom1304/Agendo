@@ -1,0 +1,76 @@
+# Instala la última versión publicada, la abre para que cree datos y pone encima la nueva, como
+# hará quien actualice. Un mensaje de error deja el instalador esperando y agota el tiempo.
+name: Instalador
+
+on:
+  pull_request:
+    paths:
+      - "src-tauri/windows/**"
+      - "src-tauri/tauri.conf.json"
+      - "src-tauri/src/legacy_data.rs"
+      - ".github/workflows/instalador.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  upgrade:
+    name: Actualizar desde la versión publicada
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          cache: npm
+      - run: npm ci
+      - run: npm run release -- --bundles nsis
+      - name: Instalar la publicada y actualizar
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          # Una carpeta propia: la actualización tiene que encontrarla.
+          $dir = 'C:\Agendo-prueba'
+
+          function Install([string]$file, [string]$arguments) {
+            $process = Start-Process $file -ArgumentList $arguments -PassThru
+            if (-not $process.WaitForExit(120000)) {
+              Get-Process | Where-Object MainWindowTitle |
+                ForEach-Object { "Ventana abierta: $($_.ProcessName) | $($_.MainWindowTitle)" }
+              throw "El instalador se quedó esperando: $file"
+            }
+            if ($process.ExitCode -ne 0) { throw "Código $($process.ExitCode): $file" }
+          }
+
+          function Open-Agendo {
+            $app = Start-Process "$dir\agendo.exe" -PassThru
+            Start-Sleep 12
+            if ($app.HasExited) { throw 'Agendo se cerró al abrir.' }
+            Stop-Process -Id $app.Id -Force
+            Start-Sleep 2
+          }
+
+          gh release download --repo $env:GITHUB_REPOSITORY --pattern '*_x64-setup.exe' --dir publicada
+          $old = (Get-ChildItem publicada\*.exe).FullName
+          $new = (Get-ChildItem src-tauri\target\release\bundle\nsis\*_x64-setup.exe).FullName
+          $version = (Get-Content src-tauri\tauri.conf.json -Raw | ConvertFrom-Json).version
+          $id = (Get-Content src-tauri\tauri.conf.json -Raw | ConvertFrom-Json).identifier
+
+          Install $old "/P /D=$dir"
+          Open-Agendo
+          Install $new '/P'
+
+          $entry = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Agendo'
+          if ($entry.DisplayVersion -ne $version) { throw "Versión instalada: $($entry.DisplayVersion)" }
+          if ($entry.InstallLocation.Trim('"') -ne $dir) { throw "Carpeta: $($entry.InstallLocation)" }
+          Open-Agendo
+
+          Get-Content "$env:APPDATA\$id\agendo.log"
+          if (-not (Test-Path "$env:APPDATA\$id\agenda.sqlite")) { throw 'No hay base de datos.' }
+          if (Select-String -Path "$env:APPDATA\$id\agendo.log" -Pattern ' ERROR ' -Quiet) { throw 'Hay errores en el registro.' }
+          "Actualizada a $version en $dir"
