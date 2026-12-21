@@ -11,6 +11,7 @@ use crate::{
     error::{AppError, AppResult},
     repo::{reminders, settings},
     state::{AppState, run_blocking},
+    tray,
 };
 
 /// Which view the main area shows: the list or one of the calendar views (F-10).
@@ -47,7 +48,7 @@ pub const WINDOW_EFFECT: &str = "window_effect";
 pub const DEFAULT_NOTIFY_TIME: &str = settings::NOTIFY_TIME_KEY;
 
 /// Whitelist: every setting with the values it accepts.
-const ALLOWED: [(&str, &[&str]); 5] = [
+const ALLOWED: [(&str, &[&str]); 6] = [
     (
         APP_SECTION,
         &[
@@ -58,6 +59,7 @@ const ALLOWED: [(&str, &[&str]); 5] = [
     (THEME, &["system", "light", "dark"]),
     (WINDOW_EFFECT, &["mica", "acrylic", "none"]),
     (autobackup::MODE_KEY, &autobackup::MODES),
+    (tray::CLOSE_KEY, &tray::CLOSE_VALUES),
 ];
 
 fn allowed_values(key: &str) -> AppResult<&'static [&'static str]> {

@@ -491,7 +491,8 @@ export type SettingKey =
   | "saved_searches"
   | "auto_backup"
   | "auto_backup_keep"
-  | "auto_backup_last";
+  | "auto_backup_last"
+  | "close_to_tray";
 
 /** Colour theme: follow the system or force one (F6-05). */
 export type ThemeMode = "system" | "light" | "dark";

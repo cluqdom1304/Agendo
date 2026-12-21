@@ -21,6 +21,7 @@ mod startup;
 pub mod state;
 #[cfg(test)]
 mod test_support;
+mod tray;
 mod window;
 
 use std::sync::Arc;
@@ -81,11 +82,7 @@ pub(crate) fn data_dir<R: tauri::Runtime>(
 #[cfg(all(windows, not(debug_assertions)))]
 fn single_instance(builder: tauri::Builder<tauri::Wry>) -> tauri::Builder<tauri::Wry> {
     builder.plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
-        if let Some(window) = app.get_webview_window("main") {
-            let _ = window.show();
-            let _ = window.unminimize();
-            let _ = window.set_focus();
-        }
+        window::bring_forward(app);
     }))
 }
 
@@ -169,6 +166,7 @@ pub fn run() {
             tauri::async_runtime::spawn(autobackup::run(Arc::clone(&state), data_dir(app)?));
             let handle = app.handle().clone();
             notify::install_actions(&handle, Arc::clone(&state));
+            tray::install(&handle);
             tauri::async_runtime::spawn(scheduler::run(
                 state,
                 Arc::new(TauriNotifier(handle.clone())),
@@ -181,11 +179,15 @@ pub fn run() {
             Ok(())
         })
         .on_window_event(|window, event| {
-            if let tauri::WindowEvent::CloseRequested { .. } = event
+            if let tauri::WindowEvent::CloseRequested { api, .. } = event
                 && let Some(webview) = window.app_handle().get_webview_window(window.label())
                 && let Ok(dir) = data_dir(window.app_handle())
             {
                 window::remember(&webview, &dir);
+                if tray::keeps_running(window.app_handle()) && webview.hide().is_ok() {
+                    api.prevent_close();
+                    tray::explain_once(window.app_handle());
+                }
             }
         })
         .on_page_load(|_webview, payload| match payload.event() {

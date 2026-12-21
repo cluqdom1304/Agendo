@@ -217,6 +217,19 @@
           void store.setAutostart(event.currentTarget.checked)}
       />
     </label>
+    <label class="row">
+      <span>
+        {t.settings.closeToTray}
+        <small class="hint">{t.settings.closeToTrayHint}</small>
+      </span>
+      <input
+        type="checkbox"
+        role="switch"
+        checked={store.closeToTray}
+        onchange={(event) =>
+          void store.setCloseToTray(event.currentTarget.checked)}
+      />
+    </label>
   </section>
 
   <section aria-labelledby="settings-backups">
@@ -251,7 +264,7 @@
           {/each}
         </select>
       </label>
-      <p class="hint" role="status">
+      <p class="hint">
         {autoBackupText}
       </p>
     {/if}

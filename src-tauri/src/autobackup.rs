@@ -28,6 +28,8 @@ pub const KEEP_KEY: &str = "auto_backup_keep";
 pub const LAST_KEY: &str = "auto_backup_last";
 
 pub const MODES: [&str; 3] = ["off", "daily", "weekly"];
+/// Without a choice the app makes copies: the data is only on this computer (D-106).
+pub const DEFAULT_MODE: &str = "weekly";
 pub const DEFAULT_KEEP: usize = 7;
 pub const MAX_KEEP: usize = 30;
 
@@ -67,7 +69,7 @@ pub fn run_if_due(state: &AppState, database: &Path, dir: &Path) -> AppResult<Op
             settings::get(conn, LAST_KEY)?,
         ))
     })?;
-    let Some(every) = mode.as_deref().and_then(interval) else {
+    let Some(every) = interval(mode.as_deref().unwrap_or(DEFAULT_MODE)) else {
         return Ok(None);
     };
     let now = state.clock.now();
@@ -250,10 +252,24 @@ mod tests {
     }
 
     #[test]
+    fn without_a_choice_a_copy_is_made_every_week() {
+        let (state, clock) = test_state();
+        let (_temp, database, dir) = paths();
+        assert!(
+            run_if_due(&state, &database, &dir)
+                .expect("first")
+                .is_some()
+        );
+        clock.advance(Duration::days(6));
+        assert_eq!(run_if_due(&state, &database, &dir).expect("early"), None);
+        clock.advance(Duration::days(1));
+        assert!(run_if_due(&state, &database, &dir).expect("week").is_some());
+    }
+
+    #[test]
     fn nothing_happens_while_it_is_off() {
         let (state, _) = test_state();
         let (_temp, database, dir) = paths();
-        assert_eq!(run_if_due(&state, &database, &dir).expect("off"), None);
         setting_commands::set(&state, MODE_KEY, "off").expect("set");
         assert_eq!(run_if_due(&state, &database, &dir).expect("off"), None);
         assert!(!dir.exists());

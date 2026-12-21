@@ -46,6 +46,8 @@ export const AUTO_BACKUP_MODES: readonly AutoBackupMode[] = [
   "weekly",
 ];
 export const AUTO_BACKUP_KEEP_CHOICES = [3, 5, 7, 10, 14, 30] as const;
+/** What the backend does until the user chooses (D-106). */
+export const DEFAULT_AUTO_BACKUP: AutoBackupMode = "weekly";
 export const DEFAULT_AUTO_BACKUP_KEEP = 7;
 
 const EFFECTS: readonly EffectMode[] = ["mica", "acrylic", "none"];
@@ -90,7 +92,9 @@ export class SettingsStore {
   autostart = $state(false);
   /** `HH:MM` at which reminders of tasks without a time sound (D-35). */
   notifyTime = $state(DEFAULT_NOTIFY_TIME);
-  autoBackup = $state<AutoBackupMode>("off");
+  autoBackup = $state<AutoBackupMode>(DEFAULT_AUTO_BACKUP);
+  /** Closing the window leaves the app in the notification area (D-105). */
+  closeToTray = $state(true);
   /** How many automatic copies are kept. */
   autoBackupKeep = $state(DEFAULT_AUTO_BACKUP_KEEP);
   /** UTC instant of the last automatic copy, or `null` if none was made yet. */
@@ -138,16 +142,21 @@ export class SettingsStore {
 
   /** Reads the saved theme and window effect and applies both. Runs at startup. */
   async load(): Promise<void> {
-    const [theme, effect, notifyTime, mode, keep, last] = await Promise.all([
-      this.#api.settingsGet("theme").catch(() => null),
-      this.#api.settingsGet("window_effect").catch(() => null),
-      this.#api.settingsGet("default_notify_time").catch(() => null),
-      this.#api.settingsGet("auto_backup").catch(() => null),
-      this.#api.settingsGet("auto_backup_keep").catch(() => null),
-      this.#api.settingsGet("auto_backup_last").catch(() => null),
-    ]);
+    const [theme, effect, notifyTime, mode, keep, last, closing] =
+      await Promise.all([
+        this.#api.settingsGet("theme").catch(() => null),
+        this.#api.settingsGet("window_effect").catch(() => null),
+        this.#api.settingsGet("default_notify_time").catch(() => null),
+        this.#api.settingsGet("auto_backup").catch(() => null),
+        this.#api.settingsGet("auto_backup_keep").catch(() => null),
+        this.#api.settingsGet("auto_backup_last").catch(() => null),
+        this.#api.settingsGet("close_to_tray").catch(() => null),
+      ]);
+    this.closeToTray = closing !== "off";
     this.autoBackup =
-      AUTO_BACKUP_MODES.find((known) => known === mode) ?? "off";
+      mode === null
+        ? DEFAULT_AUTO_BACKUP
+        : (AUTO_BACKUP_MODES.find((known) => known === mode) ?? "off");
     const kept = Number(keep);
     this.autoBackupKeep = AUTO_BACKUP_KEEP_CHOICES.some((c) => c === kept)
       ? kept
@@ -209,6 +218,20 @@ export class SettingsStore {
       return true;
     } catch (error) {
       this.autoBackup = previous;
+      this.#fail(error);
+      return false;
+    }
+  }
+
+  async setCloseToTray(enabled: boolean): Promise<boolean> {
+    const previous = this.closeToTray;
+    this.closeToTray = enabled;
+    try {
+      await this.#api.settingsSet("close_to_tray", enabled ? "on" : "off");
+      this.notice = null;
+      return true;
+    } catch (error) {
+      this.closeToTray = previous;
       this.#fail(error);
       return false;
     }

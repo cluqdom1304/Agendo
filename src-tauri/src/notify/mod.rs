@@ -6,7 +6,7 @@ use std::sync::Arc;
 use chrono::{Duration, Local, NaiveTime, TimeZone, Timelike};
 use serde::Serialize;
 use serde_json::Value;
-use tauri::{AppHandle, Emitter, Manager, Runtime};
+use tauri::{AppHandle, Emitter, Runtime};
 use tauri_plugin_notification::{Action, ActionType, NotificationExt};
 
 use crate::{
@@ -338,11 +338,7 @@ pub fn install_actions<R: Runtime>(app: &AppHandle<R>, state: Arc<AppState>) {
                 note_id,
                 event_id,
             } => {
-                if let Some(window) = handle.get_webview_window("main") {
-                    let _ = window.show();
-                    let _ = window.unminimize();
-                    let _ = window.set_focus();
-                }
+                crate::window::bring_forward(&handle);
                 let _ = handle.emit(
                     OPEN_EVENT,
                     serde_json::json!({ "taskId": task_id, "noteId": note_id, "eventId": event_id }),

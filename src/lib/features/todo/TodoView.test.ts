@@ -58,7 +58,7 @@ describe("focus time in the row (F25-02)", () => {
 });
 
 describe("document layout", () => {
-  it("shows POR HACER and AGENDA with dates as DD/MM/YYYY, latest first", async () => {
+  it("shows POR HACER and AGENDA with dates as DD/MM/YYYY, today and what comes first", async () => {
     await mount([
       makeTask({ id: "t", title: "Sin fecha" }),
       makeTask({ id: "o", title: "Antigua", dueDate: "2026-03-01" }),
@@ -72,6 +72,53 @@ describe("document layout", () => {
       "01/03/2026",
     ]);
     expect(rowTitles()).toEqual(["Sin fecha", "Reciente", "Antigua"]);
+  });
+
+  it("starts with today, folds the finished days and keeps the overdue in sight (D-107)", async () => {
+    const { store } = await mount([
+      makeTask({ id: "f", title: "Lejana", dueDate: "2026-03-20" }),
+      makeTask({ id: "h", title: "De hoy", dueDate: "2026-03-10" }),
+      makeTask({ id: "v", title: "Vencida", dueDate: "2026-03-08" }),
+      makeTask({
+        id: "x",
+        title: "Terminada",
+        dueDate: "2026-03-09",
+        isCompleted: true,
+      }),
+    ]);
+    expect(rowTitles()).toEqual(["De hoy", "Lejana", "Vencida"]);
+    // Shift+click and the arrow keys follow the same order.
+    expect(store.visibleOrder).toEqual(["h", "f", "v"]);
+
+    await fireEvent.click(
+      screen.getByRole("button", { name: "Ver 1 día terminado" }),
+    );
+    expect(rowTitles()).toEqual(["De hoy", "Lejana", "Terminada", "Vencida"]);
+    await fireEvent.click(
+      screen.getByRole("button", { name: "Ocultar días terminados" }),
+    );
+    expect(rowTitles()).not.toContain("Terminada");
+
+    // A result opened from the search is shown even if its day is folded.
+    store.reveal("x");
+    await waitFor(() => expect(rowTitles()).toContain("Terminada"));
+  });
+
+  it("moves on to the next day when the window comes back (D-105)", async () => {
+    let now = new Date("2026-03-10T10:00:00");
+    const store = new TasksStore({
+      api: new FakeApi([
+        makeTask({ id: "a", title: "Ayer", dueDate: "2026-03-10" }),
+        makeTask({ id: "b", title: "Hoy", dueDate: "2026-03-11" }),
+      ]),
+      now: () => now,
+    });
+    await store.load();
+    render(TodoView, { store });
+    expect(rowTitles()).toEqual(["Ayer", "Hoy"]);
+    now = new Date("2026-03-11T08:00:00");
+    store.syncDay();
+    await waitFor(() => expect(rowTitles()).toEqual(["Hoy", "Ayer"]));
   });
 
   it("orders a day: timed first, untimed by position, completed last", async () => {

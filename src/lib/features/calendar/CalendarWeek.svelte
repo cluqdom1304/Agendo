@@ -776,6 +776,7 @@
   }
 
   .block {
+    container-type: inline-size;
     position: absolute;
     min-height: 14px;
     padding: 4px 8px;
@@ -791,6 +792,13 @@
     color: color-mix(in srgb, var(--tag) 45%, var(--text-primary));
     font-size: 10px;
     font-weight: 600;
+  }
+
+  /* A narrow column has room for the title only; the stripe still tells the tag. */
+  @container (max-width: 96px) {
+    .tag-name {
+      display: none;
+    }
   }
 
   .chip.event,

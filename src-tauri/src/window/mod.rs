@@ -3,9 +3,18 @@ pub mod state;
 
 use std::path::Path;
 
-use tauri::{PhysicalPosition, PhysicalSize, Runtime, WebviewWindow};
+use tauri::{AppHandle, Manager, PhysicalPosition, PhysicalSize, Runtime, WebviewWindow};
 
 use state::{STATE_FILE, WindowState};
+
+/// Shows the main window in front, whether it was hidden, minimized or behind others.
+pub fn bring_forward<R: Runtime>(app: &AppHandle<R>) {
+    if let Some(window) = app.get_webview_window("main") {
+        let _ = window.show();
+        let _ = window.unminimize();
+        let _ = window.set_focus();
+    }
+}
 
 /// Puts the window back where it was when the app was last closed. Any failure is ignored:
 /// the window then keeps the size from `tauri.conf.json`.

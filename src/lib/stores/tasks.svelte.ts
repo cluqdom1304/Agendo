@@ -150,8 +150,8 @@ export class TasksStore {
     this.listFiltering ? this.#narrow(this.todoBlock) : this.todoBlock,
   );
 
-  /** The days as the list draws them: a day left empty by the filters is dropped. */
-  listAgendaBlocks = $derived.by<TaskBlock[]>(() => {
+  /** The days that pass the filters, latest first: a day left empty by them is dropped. */
+  #filteredDays = $derived.by<TaskBlock[]>(() => {
     if (!this.listFiltering) return this.agendaBlocks;
     const target = this.draft?.target;
     return this.agendaBlocks
@@ -162,6 +162,40 @@ export class TasksStore {
           (target?.section === "agenda" && target.date === block.date),
       );
   });
+
+  /** Today and what comes, nearest first (D-107). */
+  listUpcomingBlocks = $derived.by<TaskBlock[]>(() => {
+    const today = this.today();
+    return this.#filteredDays
+      .filter((block) => (block.date ?? "") >= today)
+      .reverse();
+  });
+
+  /** The user asked to see the finished days too. */
+  showPast = $state(false);
+  #pastDays = $derived.by<TaskBlock[]>(() => {
+    const today = this.today();
+    return this.#filteredDays.filter((block) => (block.date ?? "") < today);
+  });
+  /** Earlier days, latest first. Finished ones are folded, never one with something pending. */
+  listPastBlocks = $derived.by<TaskBlock[]>(() => {
+    if (this.showPast || this.listFiltering) return this.#pastDays;
+    const target = this.draft?.target;
+    return this.#pastDays.filter(
+      (block) =>
+        block.open.length > 0 ||
+        (target?.section === "agenda" && target.date === block.date) ||
+        // A task opened from the search must be on screen.
+        block.completed.some((task) => task.id === this.selectedId),
+    );
+  });
+  listPastFolded = $derived(this.#pastDays.length - this.listPastBlocks.length);
+
+  /** The days as the list draws them. */
+  listAgendaBlocks = $derived<TaskBlock[]>([
+    ...this.listUpcomingBlocks,
+    ...this.listPastBlocks,
+  ]);
 
   /** Ids in the order the list draws them (POR HACER first, then each day). */
   visibleOrder = $derived.by<string[]>(() =>
@@ -327,7 +361,7 @@ export class TasksStore {
 
   /** A block with only the tasks the list filters let through. */
   #narrow(block: TaskBlock): TaskBlock {
-    const today = toLocalIsoDate(this.#now());
+    const today = this.today();
     const keep = (task: Task) => matchesFilter(task, this.listFilter, today);
     return {
       date: block.date,
@@ -351,8 +385,17 @@ export class TasksStore {
   }
 
   /** Today's date, `YYYY-MM-DD`, from the store's clock. */
+  /** The day last seen, so what is derived from `today()` runs again when it changes. */
+  #day = $state("");
+
   today(): string {
+    void this.#day;
     return toLocalIsoDate(this.#now());
+  }
+
+  /** Called when the window comes back: the app can stay open for days (D-105). */
+  syncDay(): void {
+    this.#day = toLocalIsoDate(this.#now());
   }
 
   todayTarget(): DraftTarget {

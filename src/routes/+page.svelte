@@ -78,23 +78,28 @@
     typeof import("$lib/features/events/EventsView.svelte").default | null
   >(null);
 
+  /** Each view on its own: one that fails to load must not leave the others blank. */
   async function preloadViews() {
-    const [notes, today, upcoming, events, habits, summary] = await Promise.all(
-      [
-        import("$lib/features/notes/NotesView.svelte"),
-        import("$lib/features/today/TodayView.svelte"),
-        import("$lib/features/upcoming/UpcomingView.svelte"),
-        import("$lib/features/events/EventsView.svelte"),
-        import("$lib/features/habits/HabitsView.svelte"),
-        import("$lib/features/summary/SummaryView.svelte"),
-      ],
-    );
-    NotesView = notes.default;
-    TodayView = today.default;
-    UpcomingView = upcoming.default;
-    EventsView = events.default;
-    HabitsView = habits.default;
-    SummaryView = summary.default;
+    await Promise.allSettled([
+      import("$lib/features/notes/NotesView.svelte").then((module) => {
+        NotesView = module.default;
+      }),
+      import("$lib/features/today/TodayView.svelte").then((module) => {
+        TodayView = module.default;
+      }),
+      import("$lib/features/upcoming/UpcomingView.svelte").then((module) => {
+        UpcomingView = module.default;
+      }),
+      import("$lib/features/events/EventsView.svelte").then((module) => {
+        EventsView = module.default;
+      }),
+      import("$lib/features/habits/HabitsView.svelte").then((module) => {
+        HabitsView = module.default;
+      }),
+      import("$lib/features/summary/SummaryView.svelte").then((module) => {
+        SummaryView = module.default;
+      }),
+    ]);
   }
   $effect(() => {
     const timer = setTimeout(() => void preloadViews(), 400);
@@ -225,7 +230,11 @@
   }
 </script>
 
-<svelte:window onkeydown={onKeydown} onresize={onResize} />
+<svelte:window
+  onkeydown={onKeydown}
+  onresize={onResize}
+  onfocus={() => tasksStore.syncDay()}
+/>
 
 <div class="shell">
   <TopBar

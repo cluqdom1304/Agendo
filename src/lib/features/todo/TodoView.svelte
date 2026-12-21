@@ -33,6 +33,9 @@
     store.listFilter.date === "all" || store.listFilter.date === "undated",
   );
   const showAgenda = $derived(store.listFilter.date !== "undated");
+  const hasPast = $derived(
+    store.listPastBlocks.length + store.listPastFolded > 0,
+  );
   const nothingMatches = $derived(
     store.listFiltering &&
       !store.draft &&
@@ -174,10 +177,30 @@
       {/if}
 
       {#if showAgenda}
-        <SectionHeader title={t.tasks.sectionAgenda} />
-        {#each store.listAgendaBlocks as block (block.date)}
-          <DayGroup {block} {store} />
-        {/each}
+        {#if store.listUpcomingBlocks.length > 0 || !hasPast}
+          <SectionHeader title={t.tasks.sectionAgenda} />
+          {#each store.listUpcomingBlocks as block (block.date)}
+            <DayGroup {block} {store} />
+          {/each}
+        {/if}
+        {#if hasPast}
+          <SectionHeader title={t.tasks.sectionPast} />
+          {#each store.listPastBlocks as block (block.date)}
+            <DayGroup {block} {store} />
+          {/each}
+          {#if store.listPastFolded > 0 || store.showPast}
+            <button
+              type="button"
+              class="btn past"
+              aria-expanded={store.showPast}
+              onclick={() => (store.showPast = !store.showPast)}
+            >
+              {store.showPast
+                ? t.tasks.hidePast
+                : t.tasks.showPast(store.listPastFolded)}
+            </button>
+          {/if}
+        {/if}
       {/if}
     {/if}
   {/if}
@@ -216,6 +239,10 @@
     max-width: 780px;
     margin: 0 auto;
     padding: var(--space-3) var(--space-6) 96px;
+  }
+
+  .past {
+    margin: var(--space-3);
   }
 
   .head {

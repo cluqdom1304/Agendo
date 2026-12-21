@@ -63,6 +63,10 @@ export const t = {
   tasks: {
     sectionTodo: "POR HACER",
     sectionAgenda: "AGENDA",
+    sectionPast: "DÍAS ANTERIORES",
+    showPast: (count: number) =>
+      count === 1 ? "Ver 1 día terminado" : `Ver ${count} días terminados`,
+    hidePast: "Ocultar días terminados",
     completed: "Completadas",
     newTaskPlaceholder: "Nueva tarea",
     titleLabel: "Título de la tarea",
@@ -991,6 +995,9 @@ export const t = {
     autostart: "Iniciar con Windows",
     autostartHint:
       "La aplicación se abrirá al iniciar sesión. Desactivado por defecto.",
+    closeToTray: "Seguir abierto al cerrar la ventana",
+    closeToTrayHint:
+      "Agendo queda junto al reloj y los avisos siguen sonando. Se sale con «Salir» en su icono. Si lo desactivas, no sonará nada con la ventana cerrada.",
     about: "Acerca de",
     aboutButton: "Información de la aplicación",
     aboutLoading: "Leyendo la información…",

@@ -145,11 +145,24 @@ describe("SettingsDialog", () => {
     await waitFor(() => expect(api.autostartSet).toHaveBeenCalledWith(true));
   });
 
+  it("stays open after closing the window unless it is turned off (D-105)", async () => {
+    const { api } = mount();
+    const toggle = screen.getByRole("switch", { name: /Seguir abierto/ });
+    expect((toggle as HTMLInputElement).checked).toBe(true);
+    await fireEvent.click(toggle);
+    await waitFor(() =>
+      expect(api.settingsSet).toHaveBeenCalledWith("close_to_tray", "off"),
+    );
+  });
+
   it("schedules automatic copies and shows when the last one was made (F17-09)", async () => {
     const { api } = mount();
     const mode = screen.getByRole("combobox", { name: /Copia automática/ });
-    expect((mode as HTMLSelectElement).value).toBe("off");
-    expect(screen.queryByText(/Copias que se conservan/)).toBeNull();
+    expect((mode as HTMLSelectElement).value).toBe("weekly");
+    await fireEvent.change(mode, { target: { value: "off" } });
+    await waitFor(() =>
+      expect(screen.queryByText(/Copias que se conservan/)).toBeNull(),
+    );
 
     await fireEvent.change(mode, { target: { value: "daily" } });
     await waitFor(() =>

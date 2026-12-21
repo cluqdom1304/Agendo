@@ -114,7 +114,7 @@ describe("SettingsStore", () => {
   it("reads and saves the automatic backup schedule (F17-09)", async () => {
     const { store, api, stored } = setup();
     await store.load();
-    expect(store.autoBackup).toBe("off");
+    expect(store.autoBackup).toBe("weekly");
     expect(store.autoBackupKeep).toBe(7);
     expect(store.autoBackupLast).toBeNull();
 
