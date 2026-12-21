@@ -687,7 +687,25 @@ Estas decisiones **no** pueden tomarse por el agente. Se siguen en `BLOCKERS.md`
 - **Sustituye:** la parte de D-97 que cerraba toda sesión abierta al arrancar. Corrige la discrepancia con `docs/manual-pruebas.md` (Fase 25).
 
 ## D-104 — Instancia única y arranque que no falla en silencio
-- **Estado:** PROPOSED · **Fecha:** 2026-12-21 · **Validación:** `[A]` tests de Rust y prueba con la versión release en Windows 11 sobre datos temporales
+- **Estado:** ACCEPTED (el usuario delegó la decisión, 2026-12-21) · **Fecha:** 2026-12-21 · **Validación:** `[A]` tests de Rust y prueba con la versión release en Windows 11 sobre datos temporales
 - **Contexto:** se podían abrir dos ventanas sobre la misma base (dos planificadores, avisos repetidos), y con la base dañada el proceso moría sin decir nada.
 - **Decisión:** dependencia nueva `tauri-plugin-single-instance` 2.5.5 (oficial de Tauri, sin features): el segundo arranque trae al frente la ventana abierta. Solo en release, para que desarrollo pueda convivir con la instalada (D-53). Si los datos no se pueden abrir, se registra y se muestra un diálogo nativo con el motivo y la carpeta. Una vuelta del planificador que entra en pánico ya no lo detiene: sigue con la espera creciente de D-66.
 - **Alternativas descartadas:** un archivo de bloqueo propio (queda huérfano si el proceso muere y no trae la ventana al frente); un mutex con `windows-sys` a mano (código `unsafe` para lo que ya hace el plugin).
+
+## D-105 — Cerrar la ventana deja la aplicación junto al reloj
+- **Estado:** ACCEPTED (el usuario delegó la decisión, 2026-12-21; resuelve B-06) · **Fecha:** 2026-12-21 · **Validación:** `[A]` tests de Rust y Vitest, y prueba con la versión release en Windows 11 (cerrar, volver con un segundo arranque, salir con el ajuste apagado); `[H]` icono, menú y aviso con la ventana cerrada
+- **Contexto:** los avisos viven en el proceso y no sonaban con la ventana cerrada. D-61 y D-66 ya daban por hecho que la aplicación se cerraba a la bandeja (citando D-46 por error), pero nunca se hizo.
+- **Decisión:** `src-tauri/src/tray.rs`. Cerrar oculta la ventana; el clic en el icono la trae y su menú tiene «Abrir Agendo» y «Salir». Ajuste `close_to_tray` = `on` (por defecto) | `off`. La primera vez se explica con una notificación. Si el icono no se puede crear, cerrar sale como antes. Feature `tray-icon` de `tauri`, solo en Windows; sin crate nueva directa.
+- **Consecuencias:** la memoria (unos 440 MB con WebView2) sigue ocupada con la ventana cerrada. La aplicación puede pasar días abierta: `TasksStore.syncDay` actualiza el día al volver a la ventana, como ya hacían las demás vistas.
+- **Alternativas descartadas:** tarea programada de Windows (superficie nueva, ver D-61); destruir la ventana al cerrar para liberar memoria (perdería el estado y volver sería más lento; revisable si la memoria molesta).
+
+## D-106 — Copia automática semanal por defecto
+- **Estado:** ACCEPTED (el usuario delegó la decisión, 2026-12-21; resuelve B-07) · **Fecha:** 2026-12-21 · **Validación:** `[A]`
+- **Decisión:** cambia D-61: sin valor guardado, `auto_backup` es `weekly` (7 copias). Quien eligió «Desactivada» la conserva así.
+- **Alternativas descartadas:** diaria (más disco con muchas imágenes); preguntar al primer arranque (un paso más antes de usar la aplicación).
+
+## D-107 — Tareas empieza por hoy
+- **Estado:** ACCEPTED (el usuario delegó la decisión, 2026-12-21; resuelve B-07) · **Fecha:** 2026-12-21 · **Validación:** `[A]`
+- **Contexto:** F-04 y D-05 ordenan los días de más lejano a más antiguo y hoy quedaba por debajo de lo futuro.
+- **Decisión:** solo en la vista Tareas: hoy y lo que viene, de más cercano a más lejano; después «Días anteriores», del más reciente al más antiguo. Un día anterior ya terminado se pliega; con algo pendiente siempre se ve. Con un filtro activo no se pliega nada. El orden dentro del día y el formato `DD/MM/YYYY` no cambian, ni el orden del backend ni el de las exportaciones.
+- **Consecuencias:** prevalece sobre F-04 y D-05 en esa vista; `docs/SPEC.md` no se edita.

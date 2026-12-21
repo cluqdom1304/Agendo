@@ -2,7 +2,7 @@
 
 **Tu agenda y tus apuntes en un solo sitio, rápida, bonita y 100 % tuya.**
 
-Agenda y editor de notas de escritorio para Windows 11. Combina la estructura de un editor plano (secciones «POR HACER» y «AGENDA» con fechas descendentes) con checkboxes, etiquetas por asignatura, vistas de calendario, recordatorios nativos y una estética inspirada en Apple HIG.
+Agenda y editor de notas de escritorio para Windows 11. Combina la estructura de un editor plano (secciones «POR HACER» y «AGENDA», con hoy primero) con checkboxes, etiquetas por asignatura, vistas de calendario, recordatorios nativos y una estética inspirada en Apple HIG.
 
 **Principios:** 100 % local, sin cuentas, sin telemetría, sin red, ligera y con recordatorios que no se pierden.
 
@@ -16,11 +16,11 @@ Descarga el instalador (`.exe`) de la [última versión](https://github.com/cluq
 
 ## Características
 
-![Vista Hoy de Agendo](docs/img/hoy.png)
+![Vista Hoy de Agendo](site/img/hoy.png)
 
 | Calendario | Notas |
 |---|---|
-| ![Calendario semanal](docs/img/calendario.png) | ![Editor de notas en tema oscuro](docs/img/notas.png) |
+| ![Calendario semanal](site/img/calendario.png) | ![Editor de notas en tema oscuro](site/img/notas.png) |
 
 - **Tareas y notas:** crea, edita, completa y elimina (papelera de 30 días y deshacer de 5 s).
 - **POR HACER y AGENDA:** tareas sin fecha con orden manual y bloques por día con hora opcional.
@@ -36,7 +36,8 @@ Descarga el instalador (`.exe`) de la [última versión](https://github.com/cluq
 - **Calendario:** vistas Lista, Día, Semana y Mes; crea eventos arrastrando un tramo horario.
 - **Recordatorios nativos de Windows 11:** varios por tarea; los perdidos con el equipo apagado se recuperan al arrancar.
 - **Atajos de teclado** completos (`Ctrl+K` buscar, `Ctrl+N` nueva tarea, `Ctrl+1/2/3/4` vistas…).
-- **Copia de seguridad y restauración** manual (`.agendo`, con datos e imágenes) con validación de integridad.
+- **Sigue contigo:** al cerrar la ventana queda junto al reloj y los avisos siguen sonando (se puede desactivar).
+- **Copia de seguridad** automática cada semana y manual (`.agendo`, con datos e imágenes) con validación de integridad.
 - **Mica / Acrylic**, tema claro y oscuro.
 - **Privacidad:** tus datos viven en un archivo SQLite local. Nada sale de tu equipo.
 
@@ -112,4 +113,4 @@ Las contribuciones son bienvenidas. Antes de abrir un PR ejecuta la batería de 
 
 ## Licencia
 
-Distribuido bajo la licencia [MIT](LICENSE.md). © 2026 cluqdom1304.
+Distribuido bajo la licencia [MIT](LICENSE). © 2026 cluqdom1304.

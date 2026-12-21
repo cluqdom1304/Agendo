@@ -23,6 +23,8 @@ Hecha sobre la 3.1.1 con la aplicación real en Windows 11 (WebView2 159), datos
 | B-4 | Los fallos al limpiar adjuntos o recuperar el enfoque se ignoran | Código | Se registran |
 | S-1 | 5 avisos de seguridad en dependencias de Rust; uno desborda la pila de `serde_json` con datos ajenos, y la app importa archivos | `cargo audit` | Actualizadas: 0 vulnerabilidades |
 
+> **Después de la auditoría** se hicieron la bandeja (D-105), la copia semanal (D-106), el orden de Tareas (D-107), los chips estrechos del calendario, la licencia y la página de `site/`. Las propuestas de abajo se conservan como se escribieron.
+
 ## 2. Renovación de la interfaz
 
 El sistema visual (D-101) es coherente y no conviene rehacerlo. Lo que falla es la jerarquía de la información.
@@ -69,7 +71,7 @@ GitHub no reconoce la licencia («Other») porque `LICENSE.md` es una traducció
 - **Contenido:** 1) titular, captura y botón de descarga; 2) tres pruebas: sin cuenta, sin red, código abierto; 3) recorrido con capturas: Hoy, Calendario, Notas, lenguaje natural; 4) privacidad: dónde están los datos y cómo llevárselos; 5) requisitos, preguntas y enlace al código.
 - **Pasos:**
   1. Texto y maqueta para tu visto bueno.
-  2. `site/` con tema claro y oscuro, imagen para redes y capturas con datos ficticios (ya hay tres en `docs/img/`).
+  2. `site/` con tema claro y oscuro, imagen para redes y capturas con datos ficticios (ya hay tres en `site/img/`).
   3. Workflow de Pages, solo con cambios en `site/`.
   4. Activar Pages (origen: GitHub Actions) y poner la dirección, la descripción y los temas del repositorio.
   5. Difusión: ficha en `winget`.

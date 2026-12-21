@@ -526,6 +526,9 @@ Orden sugerido; las secciones «Auditoría A2–A4», «A6–A12», «A8» y «A
 - [ ] V3.2-02 `[H]`: en Hoy se ven las vencidas; borrar una con el botón derecho ofrece «Deshacer» y la recupera. `Ctrl+N` crea desde todas las secciones.
 - [ ] V3.2-03 `[H]`: restaurar una copia con eventos y hábitos distintos: se ven los de la copia sin reiniciar.
 - [ ] V3.2-04 `[H]`: seleccionar texto en un diálogo arrastrando hasta fuera no lo cierra; pulsar fuera, sí.
+- [ ] V3.2-05 `[H]`: cerrar la ventana la primera vez muestra «Agendo sigue abierto»; el icono junto al reloj la trae con un clic y su menú abre y sale. Un aviso programado suena con la ventana cerrada.
+- [ ] V3.2-06 `[H]`: con Agendo solo en el icono, apagar o reiniciar Windows no se bloquea, e instalar una versión encima funciona.
+- [ ] V3.2-07 `[H]`: en Tareas, hoy sale primero, las vencidas siguen a la vista y «Ver días terminados» enseña el resto.
 
 ## Versión 3.1.1
 - [ ] V3.1.1-01 `[H]`: con la ventana al mínimo (720×480) recorrer Hoy, Próximas, Bandeja abierta, Calendario (Mes, Semana, Día), Eventos, Hábitos, Resumen, Notas y Ajustes: nada se sale por la derecha ni queda cortado abajo, las barras de herramientas pasan a otra línea y no hay barra de desplazamiento horizontal. Repetir maximizada y con escala al 125 % y 150 %.

@@ -739,7 +739,10 @@ Solo diseño: sin cambios de datos, IPC ni Rust. Objetivo: acercar toda la inter
 - [x] A3.2-2: corregidos U-1 a U-11, B-1 a B-4 y S-1 (D-104).
 - [x] A3.2-3: CI en `.github/workflows/ci.yml` (sin ejecutar en GitHub hasta que se suba).
 - N-01 y N-02 medidos por primera vez: 28 ms de mediana y 36,1 MB en el proceso principal (440 MB con WebView2).
-- Pendiente `[H]`: V3.2-01..04. Decisiones pendientes: B-06, B-07.
+- [x] A3.2-4: la aplicación sigue junto al reloj al cerrar la ventana (D-105), copia semanal por defecto (D-106) y Tareas empieza por hoy (D-107).
+- [x] A3.2-5: página web en `site/` y su publicación en `.github/workflows/pages.yml` (sin publicar); licencia MIT original en `LICENSE` y traducción en `docs/LICENCIA.md`.
+- [x] A3.2-6: una vista que no carga ya no deja en blanco las demás; la etiqueta se oculta en columnas estrechas del calendario.
+- Pendiente `[H]`: V3.2-01..07. Publicar la web después de la 3.2: anuncia los avisos con la ventana cerrada, que la 3.1.1 no tiene. Antes, elegir «GitHub Actions» en Settings → Pages.
 
 ## Versión 3.1.1 (2026-11-28, publicada)
 - [x] V3.1.1-1: auditoría UI/UX de todos los módulos (shell, paleta, menús, ajustes, etiquetas, tareas, Hoy, Próximas, Bandeja, Planificar, calendario, eventos, hábitos, resumen y notas). Solo estilo, maquetación y accesibilidad; sin cambios de lógica, atajos ni datos. 51 ficheros.
