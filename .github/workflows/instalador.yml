@@ -27,7 +27,22 @@ jobs:
           node-version: lts/*
           cache: npm
       - run: npm ci
+      - uses: actions/cache/restore@v6
+        id: rust
+        with:
+          path: |
+            ~/.cargo/registry
+            src-tauri/target
+          key: instalador-${{ hashFiles('src-tauri/Cargo.lock') }}-${{ github.run_id }}
+          restore-keys: instalador-${{ hashFiles('src-tauri/Cargo.lock') }}-
       - run: npm run release -- --bundles nsis
+      # Antes de la prueba: así un fallo de instalación no obliga a compilar todo otra vez.
+      - uses: actions/cache/save@v6
+        with:
+          path: |
+            ~/.cargo/registry
+            src-tauri/target
+          key: ${{ steps.rust.outputs.cache-primary-key }}
       - name: Instalar la publicada y actualizar
         shell: pwsh
         env:
@@ -40,8 +55,15 @@ jobs:
           function Install([string]$file, [string]$arguments) {
             $process = Start-Process $file -ArgumentList $arguments -PassThru
             if (-not $process.WaitForExit(120000)) {
-              Get-Process | Where-Object MainWindowTitle |
-                ForEach-Object { "Ventana abierta: $($_.ProcessName) | $($_.MainWindowTitle)" }
+              Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
+              $names = Get-Process | Where-Object { $_.ProcessName -match 'agendo|uninst|^Un|^Au_' }
+              foreach ($open in $names) {
+                "Proceso: $($open.ProcessName)"
+                $mine = [Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::ProcessIdProperty, $open.Id)
+                [Windows.Automation.AutomationElement]::RootElement.FindAll('Descendants', $mine) |
+                  ForEach-Object { "  $($_.Current.ControlType.ProgrammaticName): $($_.Current.Name)" }
+              }
+              Get-ChildItem $dir -ErrorAction SilentlyContinue | ForEach-Object { "Carpeta: $($_.Name) $($_.Length)" }
               throw "El instalador se quedó esperando: $file"
             }
             if ($process.ExitCode -ne 0) { throw "Código $($process.ExitCode): $file" }
