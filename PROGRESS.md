@@ -1,9 +1,9 @@
 # PROGRESS.md
 
-**Fase activa:** versión 3.0.0 cerrada y publicada (Fase 27 hecha; la 2.1.0 no se publica); Fases 16 y 17 con sus tareas `[A]` hechas, falta la validación humana F17-10; la 2.0.3 es la última publicada
+**Fase activa:** versión 3.0.0 cerrada y publicada (Fase 27 hecha; la 2.1.0 no se publica); Fases 16 y 17 con sus tareas `[A]` hechas, falta la validación humana F17-10; la 3.2.0 es la última publicada
 **Estado:** AWAITING_HUMAN   <!-- IN_PROGRESS | AWAITING_HUMAN | BLOCKED | DONE -->
 **Siguiente tarea:** Fase 24 terminada (`[A]` en verde); falta F24-03 `[H]` (lista «Fase 24» de `docs/manual-pruebas.md`) y F21-05. Fase 25 terminada (`[A]` en verde, F25-03 validada); falta F25-06 `[H]`, la ampliación de pausa, cambio de tarea y registro exacto (últimos ítems de la lista «Fase 25» de `docs/manual-pruebas.md`). Fase 26 terminada (`[A]` en verde); falta F26-04 `[H]`. Fase 26.1 (rediseño visual, D-101) terminada (`[A]` en verde); falta F26.1-12 `[H]`. La Fase 27 no empieza sin confirmación. Siguen pendientes los `[H]` de F8 a F16 y la primera ejecución de `npm run e2e`.
-**Última actualización:** 2026-12-21 (versión 3.2.0 preparada, sin publicar)
+**Última actualización:** 2026-12-21 (versión 3.2.0 publicada)
 
 > Reglas: marcar `[x]` solo al pasar la batería de verificación (CLAUDE.md §4). Los ítems `[H]` nunca se marcan como verificados por el agente.
 
@@ -19,7 +19,7 @@
 | 3.0.1 | **publicada** | — | Corrige botones de la notificación recortados y eventos/tareas del calendario que solo mostraban la hora |
 | 3.0.2 | **publicada** | — | La ventana recuerda tamaño, posición y estado maximizado al cerrar y volver a abrir |
 | 3.1.1 | **publicada** | — | Auditoría UI/UX: pulido visual, coherencia con D-101 y adaptación a la ventana mínima 720×480, sin cambios de funcionalidad |
-| 3.2.0 | preparada | — | Auditoría: avisos con la ventana cerrada, hoy primero en Tareas, vencidas en Hoy, copia semanal, correcciones y página web |
+| 3.2.0 | **publicada** | — | Auditoría: avisos con la ventana cerrada, hoy primero en Tareas, vencidas en Hoy, copia semanal, correcciones y página web |
 | Anexos | — | — | Métricas, discrepancias, cierre de 1.0.0 y registro cronológico de sesión |
 
 ---
@@ -735,18 +735,21 @@ Solo diseño: sin cambios de datos, IPC ni Rust. Objetivo: acercar toda la inter
 - 2026-11-19 · Carril de datos integrado (A2–A4; migraciones 012–014, esquema 14; D-62 a D-66). Mejoras medidas a 50 000 filas: FTS 21,9 ms→44 µs, agenda con recordatorios 13,4 s→0,1 s, ventana de notas 75→0,3 ms. Pool de 3 lectores, ENEX y `.agendo` en flujo, apagado ordenado. Rust 491 tests, TS 695.
 - 2026-11-19 · Integrados el carril frontend (A6-01, A8 tareas/calendario, A11 TS) y el de Rust (A5 registro propio D-90, A7-01..04: módulos divididos y `services/`). Tests de tiempos: causa real = sobresuscripción de hilos; `RUST_TEST_THREADS=8` (suite Rust 10,5 s → 4,7 s, estable). Rust 498 tests, TS 699.
 
-## Versión 3.2.0 (2026-12-21, rama `auditoria-3.2`, preparada, sin publicar)
+## Versión 3.2.0 (2026-12-21, publicada)
 - [x] A3.2-1: auditoría de interfaz, backend y repositorio con la aplicación real; hallazgos, plan de GitHub Pages y estudio de migración a Rust en `docs/AUDITORIA-3.2.md`.
 - [x] A3.2-2: corregidos U-1 a U-11, B-1 a B-4 y S-1 (D-104).
-- [x] A3.2-3: CI en `.github/workflows/ci.yml` (sin ejecutar en GitHub hasta que se suba).
+- [x] A3.2-3: CI en `.github/workflows/ci.yml`.
 - N-01 y N-02 medidos por primera vez: 28 ms de mediana y 36,1 MB en el proceso principal (440 MB con WebView2).
 - [x] A3.2-4: la aplicación sigue junto al reloj al cerrar la ventana (D-105), copia semanal por defecto (D-106) y Tareas empieza por hoy (D-107).
-- [x] A3.2-5: página web en `site/` y su publicación en `.github/workflows/pages.yml` (sin publicar); licencia MIT original en `LICENSE` y traducción en `docs/LICENCIA.md`.
+- [x] A3.2-5: página web en `site/` y su publicación en `.github/workflows/pages.yml`, en https://cluqdom1304.github.io/Agendo/; licencia MIT original en `LICENSE` y traducción en `docs/LICENCIA.md`.
 - [x] A3.2-6: una vista que no carga ya no deja en blanco las demás; la etiqueta se oculta en columnas estrechas del calendario.
 - [x] A3.2-7: revisión de datos personales antes de publicar (D-108): fuera de archivos y commits sin publicar; `npm run release` genera el ejecutable sin rutas de este equipo. 
 - [x] A3.2-8: identificador nuevo con copia de los datos anteriores (D-109). Probado con los datos de desarrollo.
-- [x] A3.2-9: versión 3.2.0 fijada en `package.json`, `Cargo.toml`, `tauri.conf.json` y los lockfiles; notas en `docs/versiones/3.2.0.md`. Falta la etiqueta: se pone cuando la CI pase sobre el commit definitivo.
-- Pendiente `[H]`: V3.2-01..08. Publicar la web después de la 3.2: anuncia los avisos con la ventana cerrada, que la 3.1.1 no tiene. Antes, elegir «GitHub Actions» en Settings → Pages.
+- [x] A3.2-9: versión 3.2.0 fijada en `package.json`, `Cargo.toml`, `tauri.conf.json` y los lockfiles; notas en `docs/versiones/3.2.0.md`.
+- [x] A3.2-10: el instalador mostraba «No se ha podido desinstalar» al actualizar desde la 3.1.1; ahora escribe encima (D-108). `.github/workflows/instalador.yml` actualiza la versión publicada y comprueba carpeta, datos e inicio con Windows.
+- [x] A3.2-11: publicada con etiqueta `v3.2.0`, instaladores y web. Retirados los instaladores de las versiones anteriores, que llevaban rutas del equipo; sus notas y etiquetas siguen.
+- Limitación: quien instaló con el `.msi` debe actualizar con el `.msi`; el `setup.exe` no reconoce esa instalación porque cambió el editor.
+- Pendiente `[H]`: V3.2-01..08.
 
 ## Versión 3.1.1 (2026-11-28, publicada)
 - [x] V3.1.1-1: auditoría UI/UX de todos los módulos (shell, paleta, menús, ajustes, etiquetas, tareas, Hoy, Próximas, Bandeja, Planificar, calendario, eventos, hábitos, resumen y notas). Solo estilo, maquetación y accesibilidad; sin cambios de lógica, atajos ni datos. 51 ficheros.
