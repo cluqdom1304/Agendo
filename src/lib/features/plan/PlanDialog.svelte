@@ -128,7 +128,7 @@
       <p class="callout warn" role="alert">{l.overloaded}</p>
     {/if}
 
-    <div class="actions">
+    <div class="dialog-actions">
       <button type="button" class="btn" onclick={onClose}>{l.cancel}</button>
       <button
         type="button"
@@ -152,16 +152,12 @@
   .subtitle {
     margin: 0;
     color: var(--text-secondary);
-    font-size: 13px;
+    font-size: var(--text-callout);
   }
 
   .group {
     display: grid;
     gap: 6px;
-  }
-
-  .choice-list {
-    max-height: 200px;
   }
 
   label,
@@ -246,7 +242,7 @@
   .summary-label {
     flex: none;
     color: var(--text-secondary);
-    font-size: 12.5px;
+    font-size: var(--text-caption);
     font-weight: 700;
   }
 
@@ -261,11 +257,5 @@
 
   .summary.over .total {
     color: var(--danger);
-  }
-
-  .actions {
-    display: flex;
-    justify-content: flex-end;
-    gap: var(--space-2);
   }
 </style>

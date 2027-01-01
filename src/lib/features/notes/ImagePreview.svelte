@@ -72,7 +72,7 @@
   .backdrop {
     position: fixed;
     inset: 0;
-    z-index: 22;
+    z-index: var(--z-preview);
     display: grid;
     place-items: center;
     padding: var(--space-6);

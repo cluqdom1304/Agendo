@@ -80,7 +80,7 @@
   h5 {
     margin: 0;
     color: var(--text-secondary);
-    font-size: 12.5px;
+    font-size: var(--text-caption);
     font-weight: 700;
   }
 </style>

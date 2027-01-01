@@ -65,7 +65,7 @@
     box-shadow: inset 0 0 0 1px var(--border-subtle);
     color: var(--text-secondary);
     font: inherit;
-    font-size: 11px;
+    font-size: var(--text-micro);
     cursor: pointer;
     transition:
       background-color var(--motion-instant) linear,
@@ -98,6 +98,6 @@
   .hint {
     margin: 4px 0 0;
     color: var(--text-secondary);
-    font-size: 12px;
+    font-size: var(--text-caption);
   }
 </style>

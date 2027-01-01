@@ -141,6 +141,7 @@
     max-height: 320px;
     padding: 5px;
     overflow-y: auto;
+    overscroll-behavior: contain;
     border-radius: var(--radius-menu);
     background: var(--bg-popover);
     box-shadow: var(--shadow-popover);
@@ -166,7 +167,7 @@
     background: transparent;
     color: var(--text-primary);
     font: inherit;
-    font-size: 13px;
+    font-size: var(--text-callout);
     text-align: left;
     cursor: pointer;
   }

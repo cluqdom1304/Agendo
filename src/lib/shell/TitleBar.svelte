@@ -14,7 +14,7 @@
     top: 0;
     right: 0;
     /* Above the dialog backdrops: the window can always be minimised or closed. */
-    z-index: 30;
+    z-index: var(--z-chrome);
     height: var(--top-bar-height);
   }
 </style>

@@ -358,7 +358,7 @@
     background: var(--bg-control);
     color: var(--text-primary);
     font: inherit;
-    font-size: 13px;
+    font-size: var(--text-callout);
     cursor: pointer;
     transition:
       background-color var(--motion-fast) var(--ease-out),
@@ -437,7 +437,7 @@
     background: var(--bg-control);
     color: var(--text-secondary);
     font: inherit;
-    font-size: 13px;
+    font-size: var(--text-callout);
     cursor: text;
     transition:
       background-color var(--motion-fast) var(--ease-out),
@@ -468,7 +468,7 @@
     border-radius: var(--radius-chip);
     background: var(--bg-control);
     font: inherit;
-    font-size: 11px;
+    font-size: var(--text-micro);
     font-weight: 500;
     letter-spacing: 0.02em;
   }

@@ -121,7 +121,7 @@
 
   .title {
     flex: 1;
-    font-size: 13px;
+    font-size: var(--text-callout);
     font-weight: 700;
   }
 
@@ -151,7 +151,7 @@
     background: transparent;
     color: var(--accent);
     font: inherit;
-    font-size: 13px;
+    font-size: var(--text-callout);
     text-align: left;
     white-space: nowrap;
     cursor: pointer;

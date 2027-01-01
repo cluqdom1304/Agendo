@@ -302,7 +302,7 @@
   h6 {
     margin: var(--space-1) 0 0;
     color: var(--text-secondary);
-    font-size: 12.5px;
+    font-size: var(--text-caption);
     font-weight: 700;
   }
 
@@ -341,7 +341,7 @@
     margin: 0;
     padding: 0;
     list-style: none;
-    font-size: 13px;
+    font-size: var(--text-callout);
     font-variant-numeric: tabular-nums;
   }
 
@@ -368,7 +368,7 @@
     padding: 0 var(--space-2);
     border-radius: var(--radius-chip);
     background: var(--bg-control);
-    font-size: 11.5px;
+    font-size: var(--text-caption);
     font-weight: 600;
   }
 
@@ -383,7 +383,7 @@
     border-radius: var(--radius-chip);
     background: transparent;
     color: var(--text-secondary);
-    font-size: 16px;
+    font-size: var(--text-headline);
     line-height: 1;
     cursor: pointer;
     transition:

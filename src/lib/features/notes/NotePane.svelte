@@ -645,6 +645,7 @@
     min-height: 0;
     overflow-x: hidden;
     overflow-y: auto;
+    overscroll-behavior: contain;
     container-type: inline-size;
   }
 
@@ -667,7 +668,7 @@
   .words {
     margin: var(--space-4) 0 0;
     color: var(--text-secondary);
-    font-size: 11px;
+    font-size: var(--text-micro);
     text-align: right;
     font-variant-numeric: tabular-nums;
     user-select: none;
@@ -682,7 +683,7 @@
     border-radius: var(--radius-chip);
     background: var(--bg-control);
     color: var(--text-secondary);
-    font-size: 11.5px;
+    font-size: var(--text-caption);
     font-weight: 500;
     font-variant-numeric: tabular-nums;
     user-select: none;

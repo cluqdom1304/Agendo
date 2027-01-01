@@ -209,10 +209,17 @@
     font-variant-numeric: tabular-nums;
   }
 
+  /* Right under the title of its section a second rule would leave an empty band. */
+  :global(.section) + .block .day {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+  }
+
   .weekday {
     margin-left: 6px;
     color: var(--text-secondary);
-    font-size: 12.5px;
+    font-size: var(--text-caption);
     font-weight: 500;
   }
 
@@ -231,10 +238,8 @@
     margin: 0;
     padding: var(--space-1) var(--space-3);
     color: var(--text-secondary);
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
+    font-size: var(--text-caption);
+    font-weight: 700;
   }
 
   .completed-count {

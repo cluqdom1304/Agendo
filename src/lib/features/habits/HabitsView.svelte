@@ -170,7 +170,7 @@
   .cell-head {
     width: 22px;
     color: var(--text-secondary);
-    font-size: 10.5px;
+    font-size: var(--text-micro);
     font-weight: 700;
     text-align: center;
     text-transform: uppercase;

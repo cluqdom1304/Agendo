@@ -30,7 +30,7 @@
     position: fixed;
     top: 0;
     left: 0;
-    z-index: 100;
+    z-index: var(--z-drag);
     display: flex;
     flex-direction: column;
     gap: 2px;
@@ -41,7 +41,7 @@
     box-shadow:
       inset 0 0 0 1px var(--accent),
       var(--shadow-popover);
-    font-size: 12px;
+    font-size: var(--text-caption);
     pointer-events: none;
   }
 
@@ -54,6 +54,6 @@
 
   .hint {
     color: var(--text-secondary);
-    font-size: 11px;
+    font-size: var(--text-micro);
   }
 </style>

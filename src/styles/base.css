@@ -1,11 +1,15 @@
+/* Only the panels scroll. Without this WebView2 stretches the whole page past its end with a
+   touchpad, and the window being transparent, the desktop shows through the gap (D-110). */
 html,
 body {
   height: 100%;
   margin: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
   background: transparent;
   color: var(--text-primary);
   font-family: var(--font-ui);
-  font-size: 14px;
+  font-size: var(--text-body);
   font-weight: 400;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
@@ -15,7 +19,8 @@ body {
 .app-root {
   position: relative;
   height: 100vh;
-  overflow: hidden;
+  /* clip, not hidden: a hidden box can still be scrolled by focus or scrollIntoView. */
+  overflow: clip;
   border-radius: var(--radius-window);
   border-top: 1px solid var(--window-edge);
   background: var(--bg-window-solid);
@@ -117,7 +122,7 @@ body {
   background: var(--bg-control);
   color: var(--text-primary);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--text-callout);
   font-weight: 500;
   line-height: 1;
   white-space: nowrap;
@@ -146,7 +151,7 @@ body {
 .btn.small {
   min-height: 26px;
   padding: 0 12px;
-  font-size: 12.5px;
+  font-size: var(--text-caption);
 }
 
 .btn.primary {
@@ -255,7 +260,7 @@ body {
   background: var(--bg-control);
   color: var(--text-primary);
   font: inherit;
-  font-size: 12px;
+  font-size: var(--text-caption);
   font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
@@ -295,7 +300,7 @@ body {
   gap: 28px;
   box-sizing: border-box;
   width: 100%;
-  max-width: 720px;
+  max-width: var(--view-width);
   margin: 0 auto;
   padding: var(--space-3) 28px var(--space-8);
 }
@@ -330,7 +335,7 @@ body {
 .view-sub {
   margin: 2px 0 0;
   color: var(--text-secondary);
-  font-size: 13px;
+  font-size: var(--text-callout);
   font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
@@ -351,6 +356,13 @@ body {
   padding-top: 4px;
 }
 
+/* One height for everything in the toolbar of a view, whatever the button. */
+.view-actions .btn {
+  min-height: 28px;
+  padding: 0 14px;
+  font-size: var(--text-callout);
+}
+
 /* Small grey label over a group ("Vencidas", "Bandeja"), with its count after it. */
 .group-label {
   display: flex;
@@ -358,9 +370,9 @@ body {
   justify-content: space-between;
   gap: var(--space-2);
   margin: 0;
-  padding: 0 2px 2px;
+  padding: 0 0 2px;
   color: var(--text-secondary);
-  font-size: 12.5px;
+  font-size: var(--text-caption);
   font-weight: 700;
   letter-spacing: 0.01em;
 }
@@ -370,7 +382,7 @@ body {
   padding: 0 7px;
   border-radius: var(--radius-chip);
   background: var(--bg-control);
-  font-size: 11.5px;
+  font-size: var(--text-caption);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   line-height: 18px;
@@ -396,7 +408,7 @@ body {
     var(--tag-badge, var(--text-secondary)) 62%,
     var(--text-primary)
   );
-  font-size: 11px;
+  font-size: var(--text-micro);
   font-weight: 600;
   line-height: 18px;
   text-overflow: ellipsis;
@@ -425,7 +437,7 @@ body {
   box-shadow: inset 0 0 0 0.5px var(--border-subtle);
   color: var(--text-primary);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--text-callout);
   outline: none;
   transition: box-shadow var(--motion-fast) var(--ease-out);
 }
@@ -479,7 +491,7 @@ select option,
 :where(.ui-form) h3 {
   margin: 0 0 6px;
   color: var(--text-secondary);
-  font-size: 12.5px;
+  font-size: var(--text-caption);
   font-weight: 700;
   letter-spacing: 0.01em;
 }
@@ -560,13 +572,30 @@ select option,
   padding: 10px 14px;
   border-radius: var(--radius-card);
   background: var(--bg-card);
-  font-size: 13px;
+  font-size: var(--text-callout);
 }
 
 .ui-form .callout.warn {
   background: color-mix(in srgb, var(--danger) 12%, transparent);
   color: color-mix(in srgb, var(--danger) 78%, var(--text-primary));
   font-weight: 600;
+}
+
+/* The footer of a dialog: always in view, so a long form never hides its own button. It covers
+   the dialog's padding, and what scrolls passes under it. */
+.dialog-actions {
+  position: sticky;
+  bottom: calc(var(--space-6) * -1);
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin: 0 calc(var(--space-6) * -1) calc(var(--space-6) * -1);
+  padding: var(--space-3) var(--space-6) var(--space-4);
+  border-top: 1px solid var(--separator);
+  background: var(--dialog-surface);
 }
 
 /* Entrances animate transform and opacity only, so they never leave the compositor. */

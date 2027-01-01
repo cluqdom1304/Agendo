@@ -20,7 +20,7 @@
     border-radius: var(--radius-chip);
     background: color-mix(in srgb, var(--tag) 16%, transparent);
     color: color-mix(in srgb, var(--tag) 62%, var(--text-primary));
-    font-size: 11px;
+    font-size: var(--text-micro);
     font-weight: 600;
     line-height: 18px;
     overflow: hidden;

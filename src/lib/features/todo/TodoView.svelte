@@ -123,6 +123,14 @@
 <svelte:window onkeydown={onKeydown} />
 
 <div class="document" role="grid" aria-label={t.app.name}>
+  <header class="view-head head">
+    <div class="view-heading">
+      <h2 class="view-title">{t.sidebar.tasks}</h2>
+      {#if store.status === "ready"}
+        <p class="view-sub">{t.tasks.pendingCount(pendingTotal)}</p>
+      {/if}
+    </div>
+  </header>
   {#if store.status === "loading" || store.status === "idle"}
     <EmptyState variant="loading" title={t.tasks.loading} />
   {:else if store.status === "error"}
@@ -148,14 +156,6 @@
       onAction={() => store.startDraft({ section: "todo" })}
     />
   {:else}
-    <header class="view-head head">
-      <div class="view-heading">
-        <h2 class="view-title">{t.sidebar.tasks}</h2>
-        <p class="view-sub">
-          {t.tasks.pendingCount(pendingTotal)}
-        </p>
-      </div>
-    </header>
     <ListFilters
       filter={store.listFilter}
       onChange={(filter) => (store.listFilter = filter)}
@@ -235,10 +235,12 @@
 {/if}
 
 <style>
+  /* The rows carry 12 px of their own, so their text lines up with the titles of .view. */
   .document {
-    max-width: 780px;
+    box-sizing: border-box;
+    max-width: var(--view-width);
     margin: 0 auto;
-    padding: var(--space-3) var(--space-6) 96px;
+    padding: var(--space-3) var(--space-4) 96px;
   }
 
   .past {

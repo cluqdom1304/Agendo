@@ -145,7 +145,7 @@
   .muted {
     margin: 0;
     color: var(--text-secondary);
-    font-size: 13px;
+    font-size: var(--text-callout);
   }
 
   .list {
@@ -230,7 +230,7 @@
 
   .label {
     color: var(--text-secondary);
-    font-size: 12.5px;
+    font-size: var(--text-caption);
     font-weight: 600;
   }
 

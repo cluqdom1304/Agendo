@@ -312,7 +312,7 @@
 <style>
   .root {
     position: fixed;
-    z-index: 30;
+    z-index: var(--z-popover);
   }
 
   .panel {
@@ -335,6 +335,7 @@
     left: calc(100% + 2px);
     max-height: min(360px, calc(100vh - 16px));
     overflow-y: auto;
+    overscroll-behavior: contain;
   }
 
   :global(.panel.sub.flip) {
@@ -358,7 +359,7 @@
     background: transparent;
     color: var(--text-primary);
     font: inherit;
-    font-size: 13px;
+    font-size: var(--text-callout);
     text-align: left;
     cursor: default;
   }

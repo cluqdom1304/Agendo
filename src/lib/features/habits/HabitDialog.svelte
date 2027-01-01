@@ -154,7 +154,7 @@
       </label>
     </div>
 
-    <div class="actions">
+    <div class="dialog-actions">
       {#if habit}
         <button type="button" class="btn danger" onclick={() => void remove()}>
           {t.habits.delete}
@@ -193,7 +193,7 @@
 
   .label {
     color: var(--text-secondary);
-    font-size: 12.5px;
+    font-size: var(--text-caption);
     font-weight: 600;
   }
 
@@ -244,14 +244,6 @@
     border-color: var(--ink);
     background: var(--ink);
     color: var(--on-ink);
-  }
-
-  .actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-2);
-    margin-top: var(--space-1);
   }
 
   .spacer {

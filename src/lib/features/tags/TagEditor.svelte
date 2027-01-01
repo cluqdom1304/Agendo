@@ -283,13 +283,13 @@
 
   .label {
     color: var(--text-secondary);
-    font-size: 12px;
+    font-size: var(--text-caption);
     font-weight: 600;
   }
 
   .text {
     min-width: 0;
-    font-size: 12px;
+    font-size: var(--text-caption);
   }
 
   .hex {
@@ -354,13 +354,13 @@
   .error {
     margin: 0;
     color: var(--danger);
-    font-size: 11px;
+    font-size: var(--text-micro);
   }
 
   .confirm {
     margin: 0;
     color: var(--text-primary);
-    font-size: 12px;
+    font-size: var(--text-caption);
   }
 
   .actions {
@@ -386,6 +386,6 @@
 
   .hint {
     color: var(--text-secondary);
-    font-size: 11px;
+    font-size: var(--text-micro);
   }
 </style>

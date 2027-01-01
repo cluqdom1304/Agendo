@@ -269,7 +269,7 @@
   .app-sidebar {
     flex: none;
     width: 0;
-    overflow: hidden;
+    overflow: clip;
     color: var(--text-primary);
     transition: width var(--motion-base) var(--ease-out);
   }
@@ -286,8 +286,11 @@
     box-sizing: border-box;
     width: var(--sidebar-width);
     height: 100%;
-    padding: var(--space-1) var(--space-2) var(--space-3);
+    /* The gutter stands in for the right padding: the items keep their width when it scrolls. */
+    padding: var(--space-1) 0 var(--space-3) var(--space-2);
     overflow-y: auto;
+    scrollbar-gutter: stable;
+    overscroll-behavior: contain;
     opacity: 0;
     transform: translateX(-16px);
     transition:
@@ -322,7 +325,7 @@
     background: transparent;
     color: var(--text-primary);
     font: inherit;
-    font-size: 13.5px;
+    font-size: var(--text-callout);
     font-weight: 500;
     text-align: left;
     cursor: pointer;
@@ -379,7 +382,7 @@
 
   h2 {
     margin: 0;
-    font-size: 11.5px;
+    font-size: var(--text-caption);
     font-weight: 700;
     letter-spacing: 0.02em;
   }

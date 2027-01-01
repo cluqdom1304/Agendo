@@ -352,7 +352,7 @@
     margin: 0;
     overflow: hidden;
     font-family: var(--font-display);
-    font-size: var(--text-title);
+    font-size: var(--text-heading);
     font-weight: 700;
     letter-spacing: -0.015em;
     line-height: 1.3;
@@ -386,6 +386,7 @@
     min-height: 0;
     padding: 2px var(--space-2) var(--space-2);
     overflow-y: auto;
+    overscroll-behavior: contain;
     outline: none;
   }
 
@@ -512,7 +513,7 @@
     flex: none;
     font-variant-numeric: tabular-nums;
     color: var(--text-secondary);
-    font-size: 11px;
+    font-size: var(--text-micro);
     font-weight: 600;
   }
 

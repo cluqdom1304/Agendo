@@ -65,7 +65,7 @@
     position: fixed;
     inset-inline: 0;
     bottom: 20px;
-    z-index: 25;
+    z-index: var(--z-toast);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -86,7 +86,7 @@
     border-radius: var(--radius-chip);
     background: var(--bg-popover);
     box-shadow: var(--shadow-popover);
-    font-size: 13px;
+    font-size: var(--text-callout);
     font-weight: 500;
     animation: toast-in var(--motion-spring) var(--ease-bounce);
   }

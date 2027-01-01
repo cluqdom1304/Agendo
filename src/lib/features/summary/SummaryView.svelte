@@ -272,7 +272,7 @@
   h3 {
     margin: 0 0 var(--space-3);
     color: var(--text-secondary);
-    font-size: 12.5px;
+    font-size: var(--text-caption);
     font-weight: 700;
     letter-spacing: 0.01em;
   }
@@ -317,7 +317,7 @@
 
   .line {
     margin: 0 0 6px;
-    font-size: 15px;
+    font-size: var(--text-headline);
     font-weight: 600;
   }
 
@@ -359,7 +359,7 @@
     width: 100%;
     margin-top: var(--space-4);
     border-collapse: collapse;
-    font-size: 13px;
+    font-size: var(--text-callout);
   }
 
   .tags caption {
@@ -389,7 +389,7 @@
   .tags thead th {
     border-top: 0;
     color: var(--text-secondary);
-    font-size: 11.5px;
+    font-size: var(--text-caption);
     font-weight: 700;
   }
 
@@ -475,7 +475,7 @@
 
   .day {
     color: var(--text-secondary);
-    font-size: 10.5px;
+    font-size: var(--text-micro);
     font-weight: 700;
     text-transform: uppercase;
   }

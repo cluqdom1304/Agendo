@@ -549,3 +549,8 @@ Orden sugerido; las secciones «Auditoría A2–A4», «A6–A12», «A8» y «A
 ## Versión 3.0.1
 - [ ] V3.0.1-01 `[H]`: la notificación de una tarea muestra los cuatro botones completos («Hecha», «+10 min», «+1 h», «Mañana»); y en el calendario (semana, día y mes) los eventos y tareas muestran su título, no solo la hora.
 - [ ] V3.0.1-02 `[H]`: con una tarea con fecha y hora y un aviso, pulsar «+10 min» mientras el aviso está en pantalla: la hora de la tarea pasa a +10 min, vuelve a sonar entonces y el aviso aparece en su detalle. Si el botón no hace nada, mirar `agendo.log` (¿aparece «acción … recibida»?) y anotar si el aviso seguía en pantalla.
+
+## Sin publicar — Scroll y consistencia (D-110)
+- [ ] UI-01 `[H]`: con el trackpad, seguir desplazando al llegar al final y al principio en todas las secciones, la barra lateral, las notas y los diálogos: la ventana no se mueve ni deja hueco transparente.
+- [ ] UI-02 `[H]`: bajar en una sección, ir a otra y volver: sigue donde estaba.
+- [ ] UI-03 `[H]`: abrir «Nuevo evento» y el detalle de una tarea con la ventana pequeña: los botones del pie y la ✕ se ven siempre.

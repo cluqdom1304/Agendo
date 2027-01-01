@@ -172,7 +172,6 @@
   /* Each day is a row of two columns, as in the reference: its name on the left and its items,
      one card each, on the right. Below 560 px the name goes on top. */
   .upcoming {
-    gap: 36px;
     container-type: inline-size;
   }
 
@@ -199,7 +198,7 @@
     padding-top: 6px;
     overflow-wrap: anywhere;
     font-family: var(--font-display);
-    font-size: 18px;
+    font-size: var(--text-heading);
     font-weight: 700;
     letter-spacing: -0.012em;
   }
@@ -211,7 +210,7 @@
   .sub {
     color: var(--text-secondary);
     font-family: var(--font-ui);
-    font-size: 12.5px;
+    font-size: var(--text-caption);
     font-weight: 500;
     letter-spacing: 0;
     font-variant-numeric: tabular-nums;

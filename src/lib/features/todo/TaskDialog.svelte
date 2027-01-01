@@ -525,7 +525,7 @@
       <p class="error" role="alert">{t.newTask.pastReminder}</p>
     {/if}
 
-    <div class="actions">
+    <div class="dialog-actions">
       <button type="button" class="btn" onclick={onClose}>
         {t.newTask.cancel}
       </button>
@@ -573,7 +573,7 @@
 
   .label {
     color: var(--text-secondary);
-    font-size: 12.5px;
+    font-size: var(--text-caption);
     font-weight: 600;
   }
 
@@ -682,12 +682,5 @@
     margin-left: auto;
     color: var(--text-secondary);
     font-size: var(--text-caption);
-  }
-
-  .actions {
-    display: flex;
-    justify-content: flex-end;
-    gap: var(--space-2);
-    margin-top: var(--space-1);
   }
 </style>

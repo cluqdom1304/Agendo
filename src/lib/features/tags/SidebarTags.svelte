@@ -237,7 +237,7 @@
   h2 {
     margin: 0;
     color: var(--text-secondary);
-    font-size: 11.5px;
+    font-size: var(--text-caption);
     font-weight: 700;
     letter-spacing: 0.02em;
   }
@@ -285,7 +285,7 @@
     background: transparent;
     color: var(--text-secondary);
     font: inherit;
-    font-size: 11px;
+    font-size: var(--text-micro);
     cursor: pointer;
     transition:
       background-color var(--motion-instant) linear,
@@ -373,7 +373,7 @@
     flex: 1;
     min-width: 0;
     color: var(--text-primary);
-    font-size: 13px;
+    font-size: var(--text-callout);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -392,7 +392,7 @@
     flex: none;
     min-width: 16px;
     color: var(--text-secondary);
-    font-size: 11px;
+    font-size: var(--text-micro);
     font-variant-numeric: tabular-nums;
     text-align: right;
   }

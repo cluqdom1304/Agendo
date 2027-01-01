@@ -20,8 +20,24 @@
   /* Type scale (F26.1): one size per role, so every view reads the same. */
   --text-large-title: 30px;
   --text-title: 22px;
+  --text-heading: 18px;
+  --text-headline: 15px;
   --text-body: 14px;
+  --text-callout: 13px;
   --text-caption: 12px;
+  --text-micro: 11px;
+
+  /* Every section shares one column, so the title does not move when changing section. */
+  --view-width: 760px;
+
+  /* What covers what, from the content up. Inside a component plain 1–5 are enough. */
+  --z-floating: 10;
+  --z-modal: 20;
+  --z-preview: 22;
+  --z-toast: 25;
+  --z-chrome: 30;
+  --z-popover: 40;
+  --z-drag: 100;
 
   --motion-instant: 90ms;
   --motion-fast: 150ms;

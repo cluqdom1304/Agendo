@@ -16,6 +16,7 @@
   import { SidebarState } from "$lib/shell/sidebar.svelte";
   import Toast from "$lib/shell/Toast.svelte";
   import TopBar from "$lib/shell/TopBar.svelte";
+  import ViewPanel from "$lib/shell/ViewPanel.svelte";
   import { eventsStore } from "$lib/stores/events.svelte";
   import { focusStore } from "$lib/stores/focus.svelte";
   import { habitsStore } from "$lib/stores/habits.svelte";
@@ -282,7 +283,7 @@
     <div class="page">
       {#if viewStore.ready}
         {#if viewStore.section === "notes"}
-          <div class="content" data-menu-area="notes">
+          <ViewPanel name="notes" area="notes" layout="flush">
             {#if NotesView}
               <NotesView
                 notes={notesStore}
@@ -294,9 +295,9 @@
                 }}
               />
             {/if}
-          </div>
+          </ViewPanel>
         {:else if viewStore.section === "today"}
-          <div class="content scrolls padded" data-menu-area="agenda">
+          <ViewPanel name="today" area="agenda">
             {#if TodayView}
               <TodayView
                 store={tasksStore}
@@ -311,9 +312,9 @@
                 onPlan={() => (dialogs.planOpen = true)}
               />
             {/if}
-          </div>
+          </ViewPanel>
         {:else if viewStore.section === "upcoming"}
-          <div class="content scrolls padded" data-menu-area="agenda">
+          <ViewPanel name="upcoming" area="agenda">
             {#if UpcomingView}
               <UpcomingView
                 store={tasksStore}
@@ -323,9 +324,9 @@
                 onOpenEvent={(eventId) => dialogs.openEvent(eventId)}
               />
             {/if}
-          </div>
+          </ViewPanel>
         {:else if viewStore.section === "events"}
-          <div class="content scrolls padded" data-menu-area="events">
+          <ViewPanel name="events" area="events">
             {#if EventsView}
               <EventsView
                 store={eventsStore}
@@ -334,9 +335,9 @@
                 onNewEvent={() => dialogs.openNewEvent()}
               />
             {/if}
-          </div>
+          </ViewPanel>
         {:else if viewStore.section === "habits"}
-          <div class="content scrolls padded" data-menu-area="habits">
+          <ViewPanel name="habits" area="habits">
             {#if HabitsView}
               <HabitsView
                 store={habitsStore}
@@ -345,19 +346,19 @@
                 onNewHabit={() => dialogs.openNewHabit()}
               />
             {/if}
-          </div>
+          </ViewPanel>
         {:else if viewStore.section === "summary"}
-          <div class="content scrolls padded" data-menu-area="summary">
+          <ViewPanel name="summary" area="summary">
             {#if SummaryView}
               <SummaryView view={viewStore} tags={tagsStore} />
             {/if}
-          </div>
+          </ViewPanel>
         {:else if viewStore.mode === "list"}
-          <div class="content scrolls padded" data-menu-area="agenda">
+          <ViewPanel name="tasks" area="agenda">
             <TodoView store={tasksStore} />
-          </div>
+          </ViewPanel>
         {:else}
-          <div class="content padded" data-menu-area="agenda">
+          <ViewPanel name="calendar" area="agenda" layout="fixed">
             {#await loadCalendar()}
               <EmptyState variant="loading" title={t.calendar.loading} />
             {:then module}
@@ -373,7 +374,7 @@
             {:catch}
               <EmptyState variant="error" title={t.calendar.loadFailed} />
             {/await}
-          </div>
+          </ViewPanel>
         {/if}
       {/if}
     </div>
@@ -495,27 +496,11 @@
     flex-direction: column;
     min-width: 420px;
     min-height: 0;
-    overflow: hidden;
+    overflow: clip;
     border-radius: var(--radius-panel);
     background: var(--bg-panel);
     box-shadow:
       0 0 0 1px var(--panel-border),
       var(--shadow-raised);
-  }
-
-  .content {
-    flex: 1;
-    min-height: 0;
-    /* Each section arrives with a short, damped rise: quick enough not to delay the reading. */
-    animation: view-in var(--motion-spring) var(--ease-spring);
-  }
-
-  /* The views of the agenda start below the rounded top of the card; the notes run to its edge. */
-  .padded {
-    padding-top: var(--space-4);
-  }
-
-  .scrolls {
-    overflow: auto;
   }
 </style>

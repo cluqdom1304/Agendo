@@ -147,7 +147,9 @@
   <Modal label={t.detail.label} closeLabel={t.detail.close} side {onClose}>
     <!-- svelte-ignore a11y_no_static_element_interactions -->
     <div class="detail" onkeydown={onKeydown}>
-      <h2 class:done>{task.title || t.calendar.untitled}</h2>
+      <h2 class:done tabindex="-1" data-autofocus>
+        {task.title || t.calendar.untitled}
+      </h2>
 
       <dl class="facts">
         <div>
@@ -285,12 +287,29 @@
           />
           <button type="submit" class="btn quiet">{t.focus.manualAdd}</button>
         </form>
+        <div class="extras">
+          <select
+            class="btn quiet"
+            aria-label={t.focus.minutes}
+            bind:value={focusMinutes}
+          >
+            {#each [15, 25, 45, 60] as minutes (minutes)}
+              <option value={minutes}>{minutes} min</option>
+            {/each}
+          </select>
+          <button
+            type="button"
+            class="btn quiet"
+            title={t.focus.startHint}
+            disabled={focusBusy}
+            onclick={focus}
+          >
+            {t.focus.start}
+          </button>
+        </div>
       </section>
 
-      <div class="actions">
-        <button type="button" class="btn danger" onclick={remove}>
-          {t.detail.remove}
-        </button>
+      <div class="extras">
         <button
           type="button"
           class="btn quiet"
@@ -313,23 +332,11 @@
         >
           {t.notesApp.convertToNote}
         </button>
-        <select
-          class="btn quiet"
-          aria-label={t.focus.minutes}
-          bind:value={focusMinutes}
-        >
-          {#each [15, 25, 45, 60] as minutes (minutes)}
-            <option value={minutes}>{minutes} min</option>
-          {/each}
-        </select>
-        <button
-          type="button"
-          class="btn quiet"
-          title={t.focus.startHint}
-          disabled={focusBusy}
-          onclick={focus}
-        >
-          {t.focus.start}
+      </div>
+
+      <div class="dialog-actions">
+        <button type="button" class="btn danger" onclick={remove}>
+          {t.detail.remove}
         </button>
         <span class="spacer"></span>
         <button type="button" class="btn" onclick={() => onEdit(task)}>
@@ -447,7 +454,7 @@
   .section p,
   .section ul {
     margin: 0;
-    font-size: 13px;
+    font-size: var(--text-callout);
   }
 
   ul {
@@ -492,7 +499,16 @@
   }
 
   /* Six buttons do not fit in one row: they wrap, the primary ones stay together at the end. */
-  .actions {
+  /* It takes the focus on opening, so no field is changed by accident; it is not a control. */
+  h2:focus-visible {
+    outline: none;
+  }
+
+  .manual + .extras {
+    margin-top: var(--space-2);
+  }
+
+  .extras {
     display: flex;
     flex-wrap: wrap;
     align-items: center;

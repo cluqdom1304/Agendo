@@ -76,7 +76,7 @@
     background: transparent;
     color: var(--text-secondary);
     font: inherit;
-    font-size: 12px;
+    font-size: var(--text-caption);
     font-weight: 500;
     white-space: nowrap;
     cursor: pointer;

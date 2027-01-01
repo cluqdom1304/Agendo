@@ -90,7 +90,7 @@
     margin: 22px 0 6px;
     padding-left: 14px;
     color: var(--text-secondary);
-    font-size: 12.5px;
+    font-size: var(--text-caption);
     font-weight: 700;
     letter-spacing: 0.01em;
   }
@@ -110,7 +110,7 @@
     padding: 12px 14px;
     border-radius: var(--radius-card);
     background: var(--bg-card);
-    font-size: 13px;
+    font-size: var(--text-callout);
   }
 
   .info dt {
@@ -135,7 +135,7 @@
   .notice {
     margin: var(--space-3) 0 0;
     color: var(--success);
-    font-size: 13px;
+    font-size: var(--text-callout);
   }
 
   .notice.error {

@@ -193,7 +193,8 @@
   );
 
   onMount(() => {
-    if (scroller) scroller.scrollTop = FIRST_VISIBLE_HOUR * HOUR_PX;
+    // A little above the line, or the label centred on it would be cut in half.
+    if (scroller) scroller.scrollTop = FIRST_VISIBLE_HOUR * HOUR_PX - 12;
     measureScrollbar();
   });
 
@@ -336,6 +337,7 @@
               <button
                 type="button"
                 class="block"
+                class:short={item.span < 60}
                 class:done={item.task.isCompleted}
                 class:dragging={taskDrag.preview?.subject === item.task}
                 style:--tag={tag?.colorHex}
@@ -403,6 +405,7 @@
               <button
                 type="button"
                 class="block event"
+                class:short={block.span < 60}
                 class:dragging={eventDrag.preview?.subject === occurrence}
                 style:--tag={tag?.colorHex}
                 data-block
@@ -549,9 +552,10 @@
 
   .gutter {
     color: var(--text-secondary);
-    font-size: 11.5px;
+    font-size: var(--text-caption);
     font-weight: 500;
     padding: 4px 6px 0 0;
+    line-height: 1.25;
     text-align: right;
   }
 
@@ -566,7 +570,7 @@
     overflow: hidden;
     border-left: 1px solid var(--separator);
     color: var(--text-secondary);
-    font-size: 11px;
+    font-size: var(--text-micro);
     font-weight: 600;
     letter-spacing: 0.04em;
     text-transform: uppercase;
@@ -585,7 +589,7 @@
     place-items: center;
     min-width: 26px;
     height: 26px;
-    font-size: 15px;
+    font-size: var(--text-headline);
     font-weight: 600;
     font-variant-numeric: tabular-nums;
     letter-spacing: 0;
@@ -679,6 +683,7 @@
     flex: 1;
     min-height: 0;
     overflow-y: auto;
+    overscroll-behavior: contain;
   }
 
   .body {
@@ -741,7 +746,7 @@
     );
     color: var(--text-primary);
     font: inherit;
-    font-size: 11px;
+    font-size: var(--text-micro);
     line-height: 1.2;
     text-align: left;
     cursor: pointer;
@@ -784,13 +789,29 @@
     border-left: 3px solid var(--tag, var(--tag-fallback));
   }
 
+  /* Under an hour there is one line: it ends in «…» instead of showing half of the next. */
+  .block.short {
+    padding-block: 2px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* The height already tells the hour, so only screen readers need it there. */
+  .block.short:not(.ghost) .time {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
   .tag-name {
     margin-left: 4px;
     padding: 0 5px;
     border-radius: var(--radius-chip);
     background: color-mix(in srgb, var(--tag) 28%, transparent);
     color: color-mix(in srgb, var(--tag) 45%, var(--text-primary));
-    font-size: 10px;
+    font-size: var(--text-micro);
     font-weight: 600;
   }
 
@@ -798,6 +819,14 @@
   @container (max-width: 96px) {
     .tag-name {
       display: none;
+    }
+
+    .block:not(.ghost) .time {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
     }
   }
 
@@ -853,7 +882,7 @@
     display: block;
     overflow: hidden;
     color: var(--text-secondary);
-    font-size: 11px;
+    font-size: var(--text-micro);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
     text-overflow: ellipsis;
@@ -893,7 +922,7 @@
     border-radius: var(--radius-small);
     background: color-mix(in srgb, var(--ink) 14%, transparent);
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 55%, transparent);
-    font-size: 11px;
+    font-size: var(--text-micro);
     pointer-events: none;
   }
 
@@ -912,7 +941,7 @@
     background: var(--bg-popover);
     color: var(--text-primary);
     font: inherit;
-    font-size: 12px;
+    font-size: var(--text-caption);
     pointer-events: auto;
     user-select: text;
   }

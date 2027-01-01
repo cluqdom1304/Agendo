@@ -19,7 +19,8 @@
     align-items: baseline;
     gap: 10px;
     min-width: 0;
-    padding: 26px var(--space-3) var(--space-2);
+    margin: 0 var(--space-3);
+    padding: var(--space-6) 0 var(--space-2);
     border-top: 1px solid var(--separator);
   }
 
@@ -32,7 +33,7 @@
     white-space: nowrap;
     color: var(--text-primary);
     font-family: var(--font-display);
-    font-size: 17px;
+    font-size: var(--text-heading);
     font-weight: 700;
     line-height: 24px;
     letter-spacing: -0.01em;

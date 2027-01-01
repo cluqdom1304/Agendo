@@ -3,7 +3,7 @@
 **Fase activa:** versión 3.0.0 cerrada y publicada (Fase 27 hecha; la 2.1.0 no se publica); Fases 16 y 17 con sus tareas `[A]` hechas, falta la validación humana F17-10; la 3.2.0 es la última publicada
 **Estado:** AWAITING_HUMAN   <!-- IN_PROGRESS | AWAITING_HUMAN | BLOCKED | DONE -->
 **Siguiente tarea:** Fase 24 terminada (`[A]` en verde); falta F24-03 `[H]` (lista «Fase 24» de `docs/manual-pruebas.md`) y F21-05. Fase 25 terminada (`[A]` en verde, F25-03 validada); falta F25-06 `[H]`, la ampliación de pausa, cambio de tarea y registro exacto (últimos ítems de la lista «Fase 25» de `docs/manual-pruebas.md`). Fase 26 terminada (`[A]` en verde); falta F26-04 `[H]`. Fase 26.1 (rediseño visual, D-101) terminada (`[A]` en verde); falta F26.1-12 `[H]`. La Fase 27 no empieza sin confirmación. Siguen pendientes los `[H]` de F8 a F16 y la primera ejecución de `npm run e2e`.
-**Última actualización:** 2026-12-21 (versión 3.2.0 publicada)
+**Última actualización:** 2027-01-01 (scroll y consistencia de la interfaz, sin publicar)
 
 > Reglas: marcar `[x]` solo al pasar la batería de verificación (CLAUDE.md §4). Los ítems `[H]` nunca se marcan como verificados por el agente.
 
@@ -734,6 +734,15 @@ Solo diseño: sin cambios de datos, IPC ni Rust. Objetivo: acercar toda la inter
 - 2026-11-19 · A8 parcial integrada: stores de notas, `+page.svelte`, `editor.ts` y `context/entries.ts` modularizados sin cambio de API; JS 269,5 KB gzip (+1 KB). Pendientes: `tasks.svelte.ts` (con A6-01), `CalendarWeek`, `TaskDialog`; `[H]` en «Auditoría A8».
 - 2026-11-19 · Carril de datos integrado (A2–A4; migraciones 012–014, esquema 14; D-62 a D-66). Mejoras medidas a 50 000 filas: FTS 21,9 ms→44 µs, agenda con recordatorios 13,4 s→0,1 s, ventana de notas 75→0,3 ms. Pool de 3 lectores, ENEX y `.agendo` en flujo, apagado ordenado. Rust 491 tests, TS 695.
 - 2026-11-19 · Integrados el carril frontend (A6-01, A8 tareas/calendario, A11 TS) y el de Rust (A5 registro propio D-90, A7-01..04: módulos divididos y `services/`). Tests de tiempos: causa real = sobresuscripción de hilos; `RUST_TEST_THREADS=8` (suite Rust 10,5 s → 4,7 s, estable). Rust 498 tests, TS 699.
+
+## Sin publicar — Scroll y consistencia de la interfaz (2027-01-01)
+- [x] UI-1: raíz bloqueada y rebote contenido en los paneles; contenedor único `ViewPanel`, que recuerda la posición de cada sección (D-110).
+- [x] UI-2: mismo ancho, margen y altura de título en todas las vistas; escala de letra y capas con tokens; botones de cabecera a la misma altura.
+- [x] UI-3: Tareas: los datos de la fila quedan a la derecha y los botones ocultos ya no recortan el título; el título de la vista se mantiene al cargar o vacía; sin líneas dobles.
+- [x] UI-4: diálogos: pie y botón de cerrar siempre a la vista, sin scroll dentro de otro en «Planificar mi día»; el detalle de tarea ya no enfoca el campo de minutos al abrirse.
+- [x] UI-5: calendario: primera hora sin cortar y bloques de menos de una hora en una sola línea; los catorce días de Hoy caben con la bandeja abierta; la barra lateral no cambia de ancho cuando se desplaza.
+- Observado: `tauri dev` comparte con la aplicación instalada la carpeta de WebView2 en `%LOCALAPPDATA%` (no la base de datos, D-53). Con opciones distintas y las dos abiertas, la de desarrollo no arranca; se evita con `WEBVIEW2_USER_DATA_FOLDER`.
+- Pendiente `[H]`: UI-01..03.
 
 ## Versión 3.2.0 (2026-12-21, publicada)
 - [x] A3.2-1: auditoría de interfaz, backend y repositorio con la aplicación real; hallazgos, plan de GitHub Pages y estudio de migración a Rust en `docs/AUDITORIA-3.2.md`.

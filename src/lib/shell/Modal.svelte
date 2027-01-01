@@ -115,7 +115,7 @@
   .backdrop {
     position: fixed;
     inset: 0;
-    z-index: 20;
+    z-index: var(--z-modal);
     display: flex;
     justify-content: center;
     align-items: flex-start;
@@ -129,11 +129,13 @@
     box-sizing: border-box;
     width: min(520px, calc(100vw - 2 * var(--space-6)));
     max-height: 84vh;
+    --dialog-surface: var(--bg-popover);
     padding: 22px var(--space-6) var(--space-6);
     overflow-x: hidden;
     overflow-y: auto;
+    overscroll-behavior: contain;
     border-radius: var(--radius-sheet);
-    background: var(--bg-popover);
+    background: var(--dialog-surface);
     box-shadow: var(--shadow-modal);
     outline: none;
     animation: sheet-in var(--motion-spring) var(--ease-spring);
@@ -155,14 +157,18 @@
     width: min(400px, calc(100vw - 2 * var(--space-4)));
     max-height: none;
     border-radius: var(--radius-panel);
-    background: var(--bg-panel);
+    --dialog-surface: var(--bg-panel);
     animation: slide-in-right var(--motion-spring) var(--ease-spring);
   }
 
+  /* Stays in the corner while a long dialog scrolls. Its margins add up to no height, so the
+     title starts where it would without it. */
   .close {
-    position: absolute;
-    top: var(--space-3);
-    right: var(--space-3);
+    position: sticky;
+    /* Measured from inside the padding of the dialog (22 px): 12 px from its edge. */
+    top: -10px;
+    z-index: 2;
+    margin: -10px -12px -16px auto;
     display: grid;
     place-items: center;
     width: 26px;
@@ -170,7 +176,11 @@
     padding: 0;
     border: 0;
     border-radius: var(--radius-chip);
-    background: var(--bg-control);
+    background: color-mix(
+      in srgb,
+      var(--text-primary) 9%,
+      var(--dialog-surface)
+    );
     color: var(--text-secondary);
     cursor: pointer;
     transition:
@@ -180,7 +190,11 @@
   }
 
   .close:hover {
-    background: var(--bg-control-hover);
+    background: color-mix(
+      in srgb,
+      var(--text-primary) 16%,
+      var(--dialog-surface)
+    );
     color: var(--text-primary);
   }
 

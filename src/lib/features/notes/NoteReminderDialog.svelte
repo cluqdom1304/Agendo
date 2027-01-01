@@ -96,7 +96,7 @@
     {#if !inFuture}
       <p class="error" role="alert">{l.past}</p>
     {/if}
-    <div class="actions">
+    <div class="dialog-actions">
       {#if current}
         <button
           type="button"
@@ -124,7 +124,7 @@
   .muted {
     margin: 0;
     color: var(--text-secondary);
-    font-size: 13px;
+    font-size: var(--text-callout);
   }
 
   .error {
@@ -147,17 +147,11 @@
 
   .label {
     color: var(--text-secondary);
-    font-size: 12.5px;
+    font-size: var(--text-caption);
     font-weight: 600;
   }
 
   .text {
     width: 100%;
-  }
-
-  .actions {
-    display: flex;
-    justify-content: flex-end;
-    gap: var(--space-2);
   }
 </style>

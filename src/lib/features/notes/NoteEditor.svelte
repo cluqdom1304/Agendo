@@ -427,13 +427,14 @@
      right edge never pushes the list out of the window. */
   .suggest {
     position: fixed;
-    z-index: 30;
+    z-index: var(--z-popover);
     min-width: 160px;
     max-width: 260px;
     max-height: min(320px, 50vh);
     margin: 0;
     padding: 5px;
     overflow-y: auto;
+    overscroll-behavior: contain;
     border-radius: var(--radius-menu);
     background: var(--bg-popover);
     box-shadow: var(--shadow-popover);
@@ -453,7 +454,7 @@
     background: transparent;
     color: var(--text-primary);
     font: inherit;
-    font-size: 13px;
+    font-size: var(--text-callout);
     text-align: left;
     cursor: pointer;
   }
@@ -598,7 +599,7 @@
     padding: 2px 0;
     outline: none;
     color: var(--text-secondary);
-    font-size: 13px;
+    font-size: var(--text-callout);
     line-height: 1.45;
     overflow-wrap: anywhere;
     transition: color var(--motion-fast) var(--ease-out);
@@ -748,7 +749,7 @@
     flex: 1;
     min-height: 160px;
     padding-bottom: var(--space-6);
-    font-size: 15px;
+    font-size: var(--text-headline);
     line-height: 1.6;
   }
 
@@ -888,7 +889,7 @@
     padding: 6px 10px;
     border-radius: var(--radius-control);
     background: var(--bg-control);
-    font-size: 14px;
+    font-size: var(--text-body);
     line-height: 1.35;
     user-select: none;
     transition: background-color var(--motion-fast) var(--ease-out);
@@ -983,7 +984,7 @@
     border-radius: var(--radius-chip);
     background: color-mix(in srgb, var(--tag) 20%, transparent);
     color: color-mix(in srgb, var(--tag) 55%, var(--text-primary));
-    font-size: 11px;
+    font-size: var(--text-micro);
     font-weight: 600;
     line-height: 18px;
     text-overflow: ellipsis;

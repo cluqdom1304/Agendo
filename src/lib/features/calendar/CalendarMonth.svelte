@@ -173,6 +173,7 @@
     height: 100%;
     min-height: 0;
     overflow-y: auto;
+    overscroll-behavior: contain;
     --tag-fallback: var(--text-secondary);
   }
 
@@ -186,7 +187,7 @@
     padding: var(--space-2) var(--space-1);
     overflow: hidden;
     color: var(--text-secondary);
-    font-size: 11px;
+    font-size: var(--text-micro);
     font-weight: 600;
     letter-spacing: 0.04em;
     text-align: center;
@@ -227,7 +228,7 @@
     background: transparent;
     color: var(--text-primary);
     font: inherit;
-    font-size: 12px;
+    font-size: var(--text-caption);
     font-variant-numeric: tabular-nums;
     cursor: pointer;
     transition:
@@ -329,7 +330,7 @@
     border-radius: var(--radius-chip);
     background: color-mix(in srgb, var(--tag) 28%, transparent);
     color: color-mix(in srgb, var(--tag) 45%, var(--text-primary));
-    font-size: 10px;
+    font-size: var(--text-micro);
     font-weight: 600;
   }
 
@@ -341,7 +342,7 @@
     background: transparent;
     color: var(--text-secondary);
     font: inherit;
-    font-size: 11px;
+    font-size: var(--text-micro);
     font-variant-numeric: tabular-nums;
     cursor: pointer;
     transition: background-color var(--motion-instant) linear;
@@ -368,7 +369,7 @@
     );
     color: var(--text-primary);
     font: inherit;
-    font-size: 11px;
+    font-size: var(--text-micro);
     font-variant-numeric: tabular-nums;
     text-overflow: ellipsis;
     white-space: nowrap;

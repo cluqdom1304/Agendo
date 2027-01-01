@@ -38,7 +38,7 @@
     align-items: center;
     gap: 4px;
     margin-top: 4px;
-    font-size: 12px;
+    font-size: var(--text-caption);
     color: var(--text-secondary);
   }
 

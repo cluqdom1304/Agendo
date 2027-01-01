@@ -402,7 +402,7 @@
         bind:value={notes}></textarea>
     </label>
 
-    <div class="actions">
+    <div class="dialog-actions">
       {#if event}
         <button type="button" class="btn danger" onclick={() => void remove()}>
           {t.events.delete}
@@ -445,12 +445,12 @@
     display: inline-flex;
     align-items: center;
     gap: var(--space-2);
-    font-size: 13px;
+    font-size: var(--text-callout);
   }
 
   .label {
     color: var(--text-secondary);
-    font-size: 12.5px;
+    font-size: var(--text-caption);
     font-weight: 600;
   }
 
@@ -524,14 +524,6 @@
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-2);
-  }
-
-  .actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-2);
-    margin-top: var(--space-1);
   }
 
   .spacer {

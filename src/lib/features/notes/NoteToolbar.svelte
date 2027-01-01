@@ -339,7 +339,7 @@
 
   .glyph {
     font-family: var(--font-display);
-    font-size: 13px;
+    font-size: var(--text-callout);
     line-height: 1;
   }
 
@@ -362,7 +362,7 @@
 
   .glyph.italic {
     font-family: Georgia, "Times New Roman", serif;
-    font-size: 14px;
+    font-size: var(--text-body);
     font-style: italic;
     font-weight: 500;
   }

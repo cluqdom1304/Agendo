@@ -120,7 +120,7 @@
     width: clamp(248px, 30vw, 290px);
     min-height: 0;
     margin-left: var(--panel-gap);
-    overflow: hidden;
+    overflow: clip;
     border-radius: var(--radius-panel);
     background: var(--bg-panel);
     box-shadow:
@@ -134,7 +134,7 @@
     align-items: baseline;
     justify-content: space-between;
     gap: var(--space-2);
-    padding: 18px 18px 10px;
+    padding: 28px 18px 10px;
   }
 
   h2 {
@@ -221,7 +221,8 @@
     min-height: 0;
     margin: 0;
     padding: 0 8px 12px;
-    overflow: auto;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
     list-style: none;
   }
 
@@ -248,7 +249,7 @@
 
   .none strong {
     color: var(--text-primary);
-    font-size: 13px;
+    font-size: var(--text-callout);
     font-weight: 600;
   }
 </style>

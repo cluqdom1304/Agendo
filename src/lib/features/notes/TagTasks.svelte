@@ -59,6 +59,7 @@
     margin: 0;
     padding: 2px var(--space-2) var(--space-2);
     overflow-y: auto;
+    overscroll-behavior: contain;
     list-style: none;
   }
 
@@ -123,7 +124,7 @@
 
   .title {
     overflow: hidden;
-    font-size: 13px;
+    font-size: var(--text-callout);
     font-weight: 600;
     line-height: 18px;
     text-overflow: ellipsis;
@@ -149,7 +150,7 @@
     margin: 0;
     padding: var(--space-8) var(--space-4);
     color: var(--text-secondary);
-    font-size: 13px;
+    font-size: var(--text-callout);
     text-align: center;
   }
 </style>

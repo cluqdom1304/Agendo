@@ -130,7 +130,7 @@
   .muted {
     margin: 0;
     color: var(--text-secondary);
-    font-size: 13px;
+    font-size: var(--text-callout);
   }
 
   .layout {
@@ -218,7 +218,7 @@
     min-height: 1.5em;
     padding: 1px var(--space-3);
     overflow-wrap: anywhere;
-    font-size: 13px;
+    font-size: var(--text-callout);
   }
 
   .line.added {

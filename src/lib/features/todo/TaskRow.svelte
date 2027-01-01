@@ -167,40 +167,6 @@
     {onCommit}
     {onCancel}
   />
-  {#if !draft && checklistTotal > 0}
-    <ChecklistProgress done={checklistDone} total={checklistTotal} />
-  {/if}
-  {#if !draft && focusSeconds > 0}
-    <span
-      class="spent"
-      title={t.focus.spentLabel(spentLabel(focusSeconds))}
-      aria-label={t.focus.spentLabel(spentLabel(focusSeconds))}
-    >
-      {spentLabel(focusSeconds)}
-    </span>
-  {/if}
-  {#if !draft && sourceNote}
-    <button
-      type="button"
-      class="source"
-      title={t.notesApp.originNoteOpen(sourceNote.title)}
-      aria-label={t.notesApp.originNoteOpen(sourceNote.title)}
-      tabindex="-1"
-      onclick={() => onOpenSource?.(sourceNote.id)}
-    >
-      <svg viewBox="0 0 16 16" width="11" height="11" aria-hidden="true">
-        <path
-          d="M4 2.5h5.5L12.5 5.5v8H4zM9.5 2.5v3h3"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.4"
-          stroke-linejoin="round"
-        />
-      </svg>
-      <span class="source-title">{sourceNote.title || t.notesApp.untitled}</span
-      >
-    </button>
-  {/if}
   {#if !draft}
     <input
       type="date"
@@ -262,6 +228,41 @@
   {/if}
   {#if !draft && tags.length === 0}
     {@render tagSlot()}
+  {/if}
+  <!-- After the actions: those keep their room while hidden, and the data would float mid-row. -->
+  {#if !draft && checklistTotal > 0}
+    <ChecklistProgress done={checklistDone} total={checklistTotal} />
+  {/if}
+  {#if !draft && focusSeconds > 0}
+    <span
+      class="spent"
+      title={t.focus.spentLabel(spentLabel(focusSeconds))}
+      aria-label={t.focus.spentLabel(spentLabel(focusSeconds))}
+    >
+      {spentLabel(focusSeconds)}
+    </span>
+  {/if}
+  {#if !draft && sourceNote}
+    <button
+      type="button"
+      class="source"
+      title={t.notesApp.originNoteOpen(sourceNote.title)}
+      aria-label={t.notesApp.originNoteOpen(sourceNote.title)}
+      tabindex="-1"
+      onclick={() => onOpenSource?.(sourceNote.id)}
+    >
+      <svg viewBox="0 0 16 16" width="11" height="11" aria-hidden="true">
+        <path
+          d="M4 2.5h5.5L12.5 5.5v8H4zM9.5 2.5v3h3"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.4"
+          stroke-linejoin="round"
+        />
+      </svg>
+      <span class="source-title">{sourceNote.title || t.notesApp.untitled}</span
+      >
+    </button>
   {/if}
   {#if dueTime}
     <span class="time">
@@ -326,7 +327,7 @@
   .spent {
     flex: none;
     color: var(--text-secondary);
-    font-size: 11px;
+    font-size: var(--text-micro);
     font-variant-numeric: tabular-nums;
   }
 
@@ -415,7 +416,7 @@
     background: var(--bg-control);
     color: var(--text-secondary);
     font: inherit;
-    font-size: 11px;
+    font-size: var(--text-micro);
     cursor: pointer;
     transition:
       background-color var(--motion-instant) linear,
@@ -453,7 +454,7 @@
     flex: none;
     color: var(--text-secondary);
     font-variant-numeric: tabular-nums;
-    font-size: 11px;
+    font-size: var(--text-micro);
     font-weight: 600;
   }
 
@@ -559,6 +560,19 @@
   .notes-toggle[aria-expanded="true"],
   .tag-button.empty[aria-expanded="true"] {
     opacity: 1;
+  }
+
+  /* Out of the row until they show: a long title uses all the width meanwhile. */
+  .row:not(:hover, :focus-within)
+    :is(
+      .date-input,
+      .delete,
+      .notes-toggle:not(.has-notes, [aria-expanded="true"]),
+      .tag-button.empty:not([aria-expanded="true"])
+    ) {
+    position: absolute;
+    right: 0;
+    pointer-events: none;
   }
 
   /* Ink, not the accent: coral is kept for what is "now" (D-101). */

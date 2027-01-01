@@ -70,7 +70,7 @@
     position: fixed;
     left: 50%;
     bottom: 72px;
-    z-index: 30;
+    z-index: var(--z-floating);
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -84,7 +84,7 @@
     border-radius: var(--radius-chip);
     background: var(--bg-popover);
     box-shadow: var(--shadow-popover);
-    font-size: 13px;
+    font-size: var(--text-callout);
     animation: bar-in var(--motion-spring) var(--ease-spring);
   }
 
@@ -114,7 +114,7 @@
     background: var(--bg-control);
     color: var(--text-primary);
     font: inherit;
-    font-size: 13px;
+    font-size: var(--text-callout);
     font-weight: 500;
     white-space: nowrap;
     cursor: pointer;

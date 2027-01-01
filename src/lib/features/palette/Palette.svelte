@@ -351,7 +351,7 @@
   .backdrop {
     position: fixed;
     inset: 0;
-    z-index: 20;
+    z-index: var(--z-modal);
     display: flex;
     justify-content: center;
     align-items: flex-start;
@@ -379,7 +379,7 @@
     color: var(--text-primary);
     font: inherit;
     font-family: var(--font-display);
-    font-size: 18px;
+    font-size: var(--text-heading);
     letter-spacing: -0.01em;
     outline: none;
   }
@@ -395,6 +395,7 @@
     border-top: 1px solid var(--separator);
     list-style: none;
     overflow-y: auto;
+    overscroll-behavior: contain;
   }
 
   .results:empty {
@@ -404,7 +405,7 @@
   .group {
     padding: 8px 10px 3px;
     color: var(--text-secondary);
-    font-size: 12px;
+    font-size: var(--text-caption);
     font-weight: 700;
     letter-spacing: 0.01em;
   }
@@ -466,7 +467,7 @@
     max-width: 240px;
     overflow: hidden;
     color: var(--text-secondary);
-    font-size: 12px;
+    font-size: var(--text-caption);
     font-variant-numeric: tabular-nums;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -474,7 +475,7 @@
 
   kbd {
     font: inherit;
-    font-size: 11px;
+    font-size: var(--text-micro);
   }
 
   .snippet {
@@ -483,7 +484,7 @@
     text-overflow: ellipsis;
     white-space: nowrap;
     color: var(--text-secondary);
-    font-size: 12px;
+    font-size: var(--text-caption);
   }
 
   .save,
@@ -492,7 +493,7 @@
     background: transparent;
     color: var(--text-primary);
     font: inherit;
-    font-size: 12px;
+    font-size: var(--text-caption);
     cursor: pointer;
   }
 
@@ -535,7 +536,7 @@
     padding: var(--space-2) 18px;
     border-top: 1px solid var(--separator);
     color: var(--text-secondary);
-    font-size: 12px;
+    font-size: var(--text-caption);
   }
 
   @media (prefers-reduced-motion: reduce) {

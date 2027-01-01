@@ -459,14 +459,10 @@
 {/snippet}
 
 <style>
-  .today {
-    gap: 30px;
-  }
-
   /* Fourteen equal columns that shrink with the panel; it scrolls only below their minimum. */
   .strip {
     display: grid;
-    grid-template-columns: repeat(14, minmax(34px, 1fr));
+    grid-template-columns: repeat(14, minmax(30px, 1fr));
     gap: 2px;
     overflow-x: auto;
     margin: calc(var(--space-2) * -1) -6px 0;
@@ -507,14 +503,14 @@
 
   .weekday {
     color: var(--text-secondary);
-    font-size: 11.5px;
+    font-size: var(--text-caption);
     font-weight: 500;
     text-transform: capitalize;
   }
 
   .number {
     font-family: var(--font-display);
-    font-size: 17px;
+    font-size: var(--text-heading);
     font-weight: 500;
     line-height: 1.25;
     font-variant-numeric: tabular-nums;
@@ -566,7 +562,7 @@
 
   .headline {
     min-width: 0;
-    font-size: 15px;
+    font-size: var(--text-headline);
     font-weight: 600;
   }
 
@@ -780,7 +776,7 @@
     gap: 2px;
     padding: var(--space-2) 12px;
     color: var(--text-secondary);
-    font-size: 13px;
+    font-size: var(--text-callout);
   }
 
   .none strong {

@@ -147,7 +147,7 @@
 
   .title {
     flex: 1;
-    font-size: 13px;
+    font-size: var(--text-callout);
     font-weight: 700;
   }
 
@@ -243,7 +243,7 @@
     background: transparent;
     color: var(--text-primary);
     font: inherit;
-    font-size: 13px;
+    font-size: var(--text-callout);
     text-align: left;
     text-overflow: ellipsis;
     white-space: nowrap;

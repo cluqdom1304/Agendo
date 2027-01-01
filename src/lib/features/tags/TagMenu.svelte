@@ -132,7 +132,7 @@
 <style>
   .menu {
     position: fixed;
-    z-index: 40;
+    z-index: var(--z-popover);
     display: flex;
     flex-direction: column;
     gap: 1px;
@@ -141,6 +141,7 @@
     max-height: 260px;
     padding: 5px;
     overflow-y: auto;
+    overscroll-behavior: contain;
     border-radius: var(--radius-menu);
     background: var(--bg-popover);
     box-shadow: var(--shadow-popover);
@@ -160,7 +161,7 @@
     background: transparent;
     color: var(--text-primary);
     font: inherit;
-    font-size: 13px;
+    font-size: var(--text-callout);
     text-align: left;
     cursor: pointer;
   }
@@ -200,6 +201,6 @@
     margin: 0;
     padding: 4px var(--space-2);
     color: var(--text-secondary);
-    font-size: 11px;
+    font-size: var(--text-micro);
   }
 </style>

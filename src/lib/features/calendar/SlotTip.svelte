@@ -32,12 +32,12 @@
     position: fixed;
     top: 0;
     left: 0;
-    z-index: 101;
+    z-index: calc(var(--z-drag) + 1);
     padding: 2px 8px;
     border-radius: var(--radius-chip);
     background: var(--accent);
     color: var(--on-accent);
-    font-size: 12px;
+    font-size: var(--text-caption);
     font-variant-numeric: tabular-nums;
     font-weight: 600;
     pointer-events: none;

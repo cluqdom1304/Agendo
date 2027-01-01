@@ -78,6 +78,6 @@
     border-radius: var(--radius-chip);
     background: color-mix(in srgb, currentColor 22%, transparent);
     font: inherit;
-    font-size: 11px;
+    font-size: var(--text-micro);
   }
 </style>

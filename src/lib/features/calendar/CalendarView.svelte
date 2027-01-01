@@ -210,7 +210,7 @@
       </button>
       <button
         type="button"
-        class="btn small"
+        class="btn small primary"
         onclick={() => onNewEvent(view.anchor, null)}
       >
         {t.events.newEvent}
@@ -293,7 +293,7 @@
     flex-wrap: wrap;
     align-items: center;
     row-gap: var(--space-2);
-    padding: var(--space-1) var(--space-2) var(--space-4) var(--space-3);
+    padding: var(--space-3) var(--space-3) var(--space-4);
   }
 
   /* The shared toolbar never shrinks; here it may, so it wraps instead of pushing past the

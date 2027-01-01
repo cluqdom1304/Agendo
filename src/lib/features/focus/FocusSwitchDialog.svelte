@@ -82,7 +82,7 @@
   .hint {
     margin: 0;
     color: var(--text-secondary);
-    font-size: 13px;
+    font-size: var(--text-callout);
   }
 
   .choice-list {
@@ -101,7 +101,7 @@
     background: transparent;
     color: var(--text-primary);
     font: inherit;
-    font-size: 14px;
+    font-size: var(--text-body);
     font-weight: 600;
     text-align: left;
     cursor: pointer;
@@ -134,7 +134,7 @@
     padding: 1px 9px;
     border-radius: var(--radius-chip);
     background: var(--bg-control-hover);
-    font-size: 11.5px;
+    font-size: var(--text-caption);
     font-weight: 600;
   }
 </style>
