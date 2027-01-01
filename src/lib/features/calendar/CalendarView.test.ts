@@ -19,8 +19,9 @@ import { FocusHistory } from "./focusHistory.svelte";
 
 installLayoutStubs();
 
-const HOUR_PX = 48;
 /** Pixel offset inside a day column of a given time. */
+import { HOUR_PX } from "./grid";
+
 const at = (hours: number, minutes = 0) => (hours + minutes / 60) * HOUR_PX;
 
 class FakeViewApi implements ViewApi {
@@ -57,6 +58,8 @@ async function mount(
   const events = new EventsStore({ api: eventsApi });
   const onOpenEvent = vi.fn();
   const onNewEvent = vi.fn();
+  const onNewTask = vi.fn();
+  const onShowEvents = vi.fn();
   const focus = new FocusStore({ tickMs: 0 });
   const focusList = vi.fn(async () => sessions);
   const history = new FocusHistory({ api: { focusList } });
@@ -69,6 +72,8 @@ async function mount(
     onOpenTask,
     onOpenEvent,
     onNewEvent,
+    onNewTask,
+    onShowEvents,
   });
   return {
     api,
@@ -79,9 +84,19 @@ async function mount(
     eventsApi,
     onOpenEvent,
     onNewEvent,
+    onNewTask,
+    onShowEvents,
     focus,
     focusList,
   };
+}
+
+/** The card of a task or event, once it is drawn. */
+async function card(name: string): Promise<HTMLElement> {
+  const text = await screen.findByText(name);
+  const element = text.closest<HTMLElement>(".item");
+  if (!element) throw new Error(`no card for ${name}`);
+  return element;
 }
 
 /** Column of a day: the grid has no layout in jsdom, so its top is pinned to 0. */
@@ -126,27 +141,72 @@ describe("week view", () => {
     expect(screen.getByText("09/03/2026 – 15/03/2026")).toBeTruthy();
   });
 
-  it("keeps many overlapping tasks inside their day", async () => {
-    const tasks = Array.from({ length: 8 }, (_, index) =>
+  it("completes a task from its circle without opening it", async () => {
+    const { store, onOpenTask } = await mount("week", [
       makeTask({
-        id: `t${index}`,
-        title: `Tarea ${index}`,
+        id: "a",
+        title: "Clase",
         dueDate: "2026-03-10",
-        dueTime: "10:00",
-        durationMinutes: 60,
+        dueTime: "09:30",
       }),
+    ]);
+    await fireEvent.click(
+      screen.getByRole("checkbox", { name: "Marcar «Clase» como hecha" }),
     );
-    await mount("week", tasks);
-    const blocks = [
-      ...column("2026-03-10").querySelectorAll<HTMLElement>("[data-block]"),
-    ];
-    expect(blocks).toHaveLength(8);
-    for (const block of blocks) {
-      const left = parseFloat(block.style.left);
-      const width = parseFloat(block.style.width.replace("calc(", ""));
-      expect(left + width).toBeLessThanOrEqual(100.01);
-      expect(width).toBeGreaterThanOrEqual(39.99);
-    }
+    await waitFor(() => expect(store.find("a")?.isCompleted).toBe(true));
+    expect(onOpenTask).not.toHaveBeenCalled();
+  });
+
+  it("names tasks and events with their hours for screen readers", async () => {
+    await mount("week", [
+      makeTask({
+        id: "a",
+        title: "Clase",
+        dueDate: "2026-03-10",
+        dueTime: "09:30",
+        durationMinutes: 30,
+      }),
+    ]);
+    expect(
+      screen.getByRole("button", { name: /^Tarea: Clase, 09:30/ }),
+    ).toBeTruthy();
+  });
+
+  it("moves and resizes a task with the keyboard", async () => {
+    const { store } = await mount("week", [
+      makeTask({
+        id: "a",
+        title: "Clase",
+        dueDate: "2026-03-10",
+        dueTime: "09:30",
+        durationMinutes: 30,
+      }),
+    ]);
+    const open = () => screen.getByRole("button", { name: /^Tarea: Clase/ });
+    open().focus();
+    await fireEvent.keyDown(open(), { key: "ArrowDown", altKey: true });
+    await waitFor(() => expect(store.find("a")?.dueTime).toBe("09:45"));
+    await fireEvent.keyDown(open(), {
+      key: "ArrowDown",
+      altKey: true,
+      shiftKey: true,
+    });
+    await waitFor(() => expect(store.find("a")?.durationMinutes).toBe(45));
+    await fireEvent.keyDown(open(), { key: "ArrowRight", altKey: true });
+    await waitFor(() => expect(store.find("a")?.dueDate).toBe("2026-03-11"));
+    await waitFor(() => expect(document.activeElement).toBe(open()));
+    expect(screen.getByRole("status").textContent).toBe(
+      "Movido al mié 11, 09:45",
+    );
+  });
+
+  it("opens a day from its heading", async () => {
+    const { view } = await mount("week");
+    await fireEvent.click(
+      screen.getByRole("button", { name: "Ver el día 2026-03-12" }),
+    );
+    expect(view.mode).toBe("day");
+    expect(view.anchor).toBe("2026-03-12");
   });
 
   it("puts timed tasks in the grid and untimed ones in the all-day row", async () => {
@@ -416,6 +476,14 @@ describe("month view", () => {
     expect(view.anchor).toBe("2026-03-18");
   });
 
+  it("starts a task on a day from its «+»", async () => {
+    const { onNewTask } = await mount("month");
+    await fireEvent.click(
+      screen.getByRole("button", { name: "Crear una tarea el 2026-03-18" }),
+    );
+    expect(onNewTask).toHaveBeenCalledWith("2026-03-18");
+  });
+
   it("moves a month at a time, clamping the day", async () => {
     const { view } = await mount("month");
     view.anchor = "2026-01-31";
@@ -517,6 +585,8 @@ describe("keyboard creation (N-08)", () => {
         onOpenTask: vi.fn(),
         onOpenEvent: vi.fn(),
         onNewEvent: vi.fn(),
+        onNewTask: vi.fn(),
+        onShowEvents: vi.fn(),
       });
       const line = () =>
         document.querySelector<HTMLElement>("[data-now-line]")?.style.top;
@@ -544,7 +614,7 @@ describe("events in the calendar (F21-02)", () => {
 
   it("shows a timed event as a block of the week and opens it on click", async () => {
     const { onOpenEvent } = await mount("week", [], meeting);
-    const block = await screen.findByTitle("Editar el evento «Reunión»");
+    const block = await card("Reunión");
     expect(block.dataset.eventId).toBe("m");
     expect(block.textContent).toContain("10:00 – 11:00");
     await fireEvent.click(block);
@@ -562,7 +632,7 @@ describe("events in the calendar (F21-02)", () => {
         endDate: "2026-03-11",
       }),
     );
-    const chips = await screen.findAllByTitle("Editar el evento «Vacaciones»");
+    const chips = await screen.findAllByText("Vacaciones");
     expect(chips).toHaveLength(2);
     expect(chips[0].closest("[data-block]")).toBeNull();
   });
@@ -573,7 +643,7 @@ describe("events in the calendar (F21-02)", () => {
       [makeTask({ id: "t", title: "Tarea", dueDate: "2026-03-10" })],
       meeting,
     );
-    const chip = await screen.findByTitle("Editar el evento «Reunión»");
+    const chip = await card("Reunión");
     const task = screen.getByText("Tarea");
     expect(
       chip.compareDocumentPosition(task) & Node.DOCUMENT_POSITION_FOLLOWING,
@@ -582,7 +652,7 @@ describe("events in the calendar (F21-02)", () => {
 
   it("dragging the block changes its time and a drag does not open it", async () => {
     const { eventsApi, onOpenEvent } = await mount("week", [], meeting);
-    const block = await screen.findByTitle("Editar el evento «Reunión»");
+    const block = await card("Reunión");
     await pointer("pointerdown", block, 0);
     await pointer("pointermove", window, HOUR_PX);
     expect(document.querySelector("[data-drag-preview]")).not.toBeNull();
@@ -595,7 +665,7 @@ describe("events in the calendar (F21-02)", () => {
 
   it("dragging the lower edge changes when it ends", async () => {
     const { eventsApi } = await mount("week", [], meeting);
-    await screen.findByTitle("Editar el evento «Reunión»");
+    await card("Reunión");
     const handle = document.querySelector<HTMLElement>("[data-resize]");
     if (!handle) throw new Error("no handle");
     await pointer("pointerdown", handle, 0);
@@ -603,6 +673,12 @@ describe("events in the calendar (F21-02)", () => {
     await pointer("pointerup", window, HOUR_PX);
     await waitFor(() => expect(eventsApi.events[0].endTime).toBe("12:00"));
     expect(eventsApi.events[0].startTime).toBe("10:00");
+  });
+
+  it("leads to the list of events", async () => {
+    const { onShowEvents } = await mount("week");
+    await fireEvent.click(screen.getByRole("button", { name: "Eventos" }));
+    expect(onShowEvents).toHaveBeenCalled();
   });
 
   it("asks for a new event from the button of the bar", async () => {
@@ -624,7 +700,7 @@ describe("timed tasks in the grid (F24)", () => {
 
   it("dragging the block moves it in steps of 15 minutes and shows the time", async () => {
     const { store, onOpenTask } = await mount("week", [timed()]);
-    const block = await screen.findByTitle("Ver los detalles de «Estudiar»");
+    const block = await card("Estudiar");
     await pointer("pointerdown", block, 0);
     // 1 h 20 min down: snaps to 10:15.
     await pointer("pointermove", window, HOUR_PX * (80 / 60));
@@ -644,7 +720,7 @@ describe("timed tasks in the grid (F24)", () => {
 
   it("dragging the lower edge changes the duration", async () => {
     const { store } = await mount("week", [timed()]);
-    await screen.findByTitle("Ver los detalles de «Estudiar»");
+    await card("Estudiar");
     const handle = document.querySelector<HTMLElement>("[data-resize]");
     if (!handle) throw new Error("no handle");
     await pointer("pointerdown", handle, 0);
@@ -660,7 +736,7 @@ describe("timed tasks in the grid (F24)", () => {
 
   it("a click without dragging still opens the task", async () => {
     const { onOpenTask } = await mount("week", [timed()]);
-    const block = await screen.findByTitle("Ver los detalles de «Estudiar»");
+    const block = await card("Estudiar");
     await pointer("pointerdown", block, 0);
     await pointer("pointerup", window, 0);
     await fireEvent.click(block);
@@ -710,7 +786,7 @@ describe("focus time", () => {
     expect(element.textContent).toContain("Enfoque · Estudiar");
     expect(element.textContent).toContain("09:00 – 09:30 · 30 min");
     const block = document.querySelector<HTMLElement>(".block[data-task-id]");
-    expect(block?.style.left).toContain("8px");
+    expect(block?.style.left).toContain("9px");
 
     await fireEvent.click(element);
     expect(onOpenTask).toHaveBeenCalledWith(

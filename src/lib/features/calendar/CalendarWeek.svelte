@@ -1,16 +1,23 @@
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { onMount, tick } from "svelte";
 
   import { t } from "../../i18n";
+  import { findShortcut } from "../../keymap";
   import { timeRange } from "../../schedule";
   import type { EventOccurrence, Tag, Task } from "../../types";
   import { blockOf, isTimedBlock, timeRangeOf } from "../events/occurrences";
   import { columnDateAt, EventDrag } from "./eventDrag.svelte";
   import { focusDetail, type FocusSlot } from "./focusSlots";
+  import CalendarItem from "./CalendarItem.svelte";
   import {
+    addDays,
+    foldLanes,
     HOUR_PX,
     layoutBlocks,
+    type Block,
+    MINUTES_PER_DAY,
     minutesToTime,
+    SNAP_MINUTES,
     spanOf,
     timeToMinutes,
   } from "./grid";
@@ -25,6 +32,10 @@
   const MIN_FOCUS_MINUTES = 18;
   /** Pixels a block steps in from each side so the focus time behind it stays visible. */
   const FOCUS_INSET = 8;
+  /** Width a block needs for its title; the ones that would be narrower are folded. */
+  const MIN_LANE_PX = 46;
+  /** Width of the button that gathers the folded ones. */
+  const FOLD_PX = 30;
 
   interface Props {
     /** The columns: seven dates for a week, one for a day. */
@@ -47,6 +58,10 @@
       capture?: Capture,
     ) => Promise<boolean>;
     onOpenTask: (task: Task) => void;
+    /** The circle of a task was pressed. */
+    onToggleTask?: (task: Task) => void;
+    /** Opens a day on its own; without it the headings are plain text. */
+    onShowDay?: (date: string) => void;
     onOpenEvent?: (eventId: string) => void;
     /** An event was dragged to `date` at `start` (minutes since midnight). */
     onMoveEvent?: (
@@ -81,6 +96,8 @@
     dragTask,
     onCreate,
     onOpenTask,
+    onToggleTask,
+    onShowDay,
     onOpenEvent,
     onMoveEvent,
     onResizeEvent,
@@ -96,12 +113,19 @@
   // The body scrolls and its scrollbar narrows the columns; the fixed rows above get the same
   // width taken away so every column line stays on the same x.
   let scrollbarWidth = $state(0);
+  let columnWidth = $state(0);
 
-  function measureScrollbar() {
-    if (scroller) {
-      scrollbarWidth = Math.max(0, scroller.offsetWidth - scroller.clientWidth);
-    }
+  function measure() {
+    if (!scroller) return;
+    scrollbarWidth = Math.max(0, scroller.offsetWidth - scroller.clientWidth);
+    columnWidth = Math.max(0, scroller.clientWidth - 52) / dates.length;
   }
+  // Before the first measure nothing is folded.
+  const maxLanes = $derived(
+    columnWidth > 0
+      ? Math.max(2, Math.floor((columnWidth - 2) / MIN_LANE_PX))
+      : Infinity,
+  );
   const week = new WeekCompose({
     hourPx: HOUR_PX,
     today: () => today,
@@ -138,6 +162,97 @@
     dragTask?.(press, task);
   }
 
+  function placeBlocks(
+    blocks: Block<Item>[],
+    overFocus: (start: number, span: number) => boolean,
+  ) {
+    const { shown, folded } = foldLanes(blocks, maxLanes);
+    return {
+      folded,
+      placed: shown.map((block) => {
+        const inset = overFocus(block.start, block.span) ? FOCUS_INSET : 0;
+        const room = block.folded ? `(100% - ${FOLD_PX}px)` : "100%";
+        const lane = `${room} / ${block.lanes}`;
+        return {
+          ...block,
+          left: `calc(${lane} * ${block.lane} + ${1 + inset}px)`,
+          width: `calc(${lane} - ${2 + inset * 2}px)`,
+        };
+      }),
+    };
+  }
+
+  // Moving with the keyboard what the mouse drags. A block that changes day is drawn again in
+  // another column, so the focus has to follow it.
+  let announcement = $state("");
+  let refocus: string | null = null;
+
+  function onBlockKeydown(
+    event: KeyboardEvent,
+    block: Block<Item>,
+    date: string,
+  ) {
+    const shortcut = findShortcut(event, "block");
+    if (!shortcut?.startsWith("block")) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const { item, start, span } = block;
+    if (item.kind === "task" && item.task.isCompleted) return;
+
+    if (shortcut === "blockShorter" || shortcut === "blockLonger") {
+      const step = shortcut === "blockLonger" ? SNAP_MINUTES : -SNAP_MINUTES;
+      const end = start + span + step;
+      if (end < start + SNAP_MINUTES || end > MINUTES_PER_DAY) return;
+      if (item.kind === "task") onResizeTask?.(item.task, end);
+      else onResizeEvent?.(item.occurrence, end);
+      announcement = t.calendar.span(minutesToTime(start), minutesToTime(end));
+      return;
+    }
+
+    const days =
+      shortcut === "blockPreviousDay"
+        ? -1
+        : shortcut === "blockNextDay"
+          ? 1
+          : 0;
+    const shift =
+      shortcut === "blockEarlier"
+        ? -SNAP_MINUTES
+        : shortcut === "blockLater"
+          ? SNAP_MINUTES
+          : 0;
+    const target = addDays(date, days);
+    const next = start + shift;
+    if (next < 0 || next + span > MINUTES_PER_DAY) return;
+    // Out of the days on screen it would vanish from under the user.
+    if (!dates.includes(target)) return;
+    if (item.kind === "task") {
+      refocus = `[data-task-id="${item.task.id}"] .open`;
+      onMoveTask?.(item.task, target, next);
+    } else {
+      refocus = `[data-event-id="${item.occurrence.eventId}"] .open`;
+      onMoveEvent?.(item.occurrence, target, next);
+    }
+    announcement = t.calendar.movedTo(
+      `${weekdayName(target)} ${dayNumber(target)}`,
+      minutesToTime(next),
+    );
+  }
+
+  $effect(() => {
+    void columns;
+    if (refocus === null) return;
+    void tick().then(() => {
+      if (refocus === null) return;
+      const moved = scroller?.querySelector<HTMLElement>(refocus);
+      const lost =
+        document.activeElement === null ||
+        document.activeElement === document.body;
+      if (moved && lost) moved.focus({ preventScroll: true });
+      if (moved) refocus = null;
+    });
+  });
+
   const showNow = $derived(dates.includes(today));
   const columns = $derived(
     dates.map((date) => {
@@ -164,45 +279,42 @@
         allDay: tasks.filter((task) => task.dueTime === null),
         allDayEvents: occurrences.filter((item) => !isTimedBlock(item)),
         focus,
-        placed: layoutBlocks<Item>([
-          ...tasks
-            .filter((task) => task.dueTime !== null)
-            .map((task) => ({
-              item: { kind: "task" as const, task },
-              key: task.id,
-              start: timeToMinutes(task.dueTime ?? "00:00"),
-              span: spanOf(task),
+        ...placeBlocks(
+          layoutBlocks<Item>([
+            ...tasks
+              .filter((task) => task.dueTime !== null)
+              .map((task) => ({
+                item: { kind: "task" as const, task },
+                key: task.id,
+                start: timeToMinutes(task.dueTime ?? "00:00"),
+                span: spanOf(task),
+              })),
+            ...occurrences.filter(isTimedBlock).map((occurrence) => ({
+              item: { kind: "event" as const, occurrence },
+              key: occurrence.eventId,
+              ...blockOf(occurrence),
             })),
-          ...occurrences.filter(isTimedBlock).map((occurrence) => ({
-            item: { kind: "event" as const, occurrence },
-            key: occurrence.eventId,
-            ...blockOf(occurrence),
-          })),
-        ]).map((block) => {
-          const inset = overFocus(block.start, block.span) ? FOCUS_INSET : 0;
-          // More than two side by side leave no room for a title in the column of a week:
-          // there they overlap like a hand of cards, and the pointed one comes to the front.
-          const cascade = dates.length > 1 && block.lanes > 2;
-          // The cards spread over the first 60 %, so even the last one keeps room for its title.
-          const left = cascade
-            ? (block.lane / (block.lanes - 1)) * 60
-            : (block.lane / block.lanes) * 100;
-          const width = cascade ? 100 - left : 100 / block.lanes;
-          return {
-            ...block,
-            cascade,
-            left: inset ? `calc(${left}% + ${inset}px)` : `${left}%`,
-            width: `calc(${width}% - ${2 + inset * 2}px)`,
-          };
-        }),
+          ]),
+          overFocus,
+        ),
       };
     }),
   );
 
   onMount(() => {
+    if (!scroller) return;
     // A little above the line, or the label centred on it would be cut in half.
-    if (scroller) scroller.scrollTop = FIRST_VISIBLE_HOUR * HOUR_PX - 12;
-    measureScrollbar();
+    const morning = FIRST_VISIBLE_HOUR * HOUR_PX - 12;
+    // Late in the day the morning would leave the current hour out of sight.
+    const now = (nowMinutes / 60) * HOUR_PX;
+    const hidden = now > morning + scroller.clientHeight - HOUR_PX;
+    scroller.scrollTop =
+      showNow && hidden ? now - scroller.clientHeight / 2 : morning;
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(scroller);
+    return () => observer.disconnect();
   });
 
   const top = (minutes: number) => (minutes / 60) * HOUR_PX;
@@ -233,13 +345,20 @@
       taskDrag.cancel();
     }
   }}
-  onresize={measureScrollbar}
 />
+
+{#snippet dayName(date: string)}
+  <span class="weekday">{weekdayName(date)}</span>
+  <span class="number">{dayNumber(date)}</span>
+{/snippet}
+
+<p class="announcement" role="status">{announcement}</p>
 
 <div
   class="grid"
   role="grid"
   aria-label={label}
+  class:single={dates.length === 1}
   style:--columns={dates.length}
   style:--scrollbar-gap="{scrollbarWidth}px"
 >
@@ -247,8 +366,19 @@
     <div class="gutter"></div>
     {#each columns as column (column.date)}
       <div class="head-cell" class:today={column.isToday} role="columnheader">
-        <span class="weekday">{weekdayName(column.date)}</span>
-        <span class="number">{dayNumber(column.date)}</span>
+        {#if onShowDay}
+          <button
+            type="button"
+            class="day"
+            aria-label={t.calendar.goToDay(column.date)}
+            title={t.calendar.goToDay(column.date)}
+            onclick={() => onShowDay(column.date)}
+          >
+            {@render dayName(column.date)}
+          </button>
+        {:else}
+          {@render dayName(column.date)}
+        {/if}
       </div>
     {/each}
   </div>
@@ -258,37 +388,27 @@
     {#each columns as column (column.date)}
       <div class="allday-cell" role="gridcell">
         {#each column.allDayEvents as occurrence (occurrence.eventId + occurrence.startDate)}
-          {@const tag = tagOf?.(occurrence)}
-          {@const name = occurrence.title || t.calendar.untitled}
-          <button
-            type="button"
-            class="chip event"
-            data-event-id={occurrence.eventId}
-            style:--tag={tag?.colorHex}
-            title={t.calendar.openEvent(name)}
-            onclick={() => onOpenEvent?.(occurrence.eventId)}
-          >
-            {name}
-          </button>
+          <CalendarItem
+            kind="event"
+            id={occurrence.eventId}
+            title={occurrence.title}
+            tag={tagOf?.(occurrence)}
+            onOpen={() => onOpenEvent?.(occurrence.eventId)}
+          />
         {/each}
         {#each column.allDay as task (task.id)}
-          {@const tag = tagOf?.(task)}
-          <button
-            type="button"
-            class="chip"
-            data-task-id={task.id}
-            class:done={task.isCompleted}
-            style:--tag={tag?.colorHex}
-            onpointerdown={(event) => dragTask?.(event, task)}
-            title={t.calendar.openTask(task.title || t.calendar.untitled)}
-            onclick={() => onOpenTask(task)}
-          >
-            {task.title || t.calendar.untitled}
-            {#if tag}<span class="tag-name"
-                >{tag.name}{#if moreTags?.(task)}
-                  +{moreTags(task)}{/if}</span
-              >{/if}
-          </button>
+          <CalendarItem
+            kind="task"
+            id={task.id}
+            title={task.title}
+            tag={tagOf?.(task)}
+            moreTags={moreTags?.(task)}
+            done={task.isCompleted}
+            priority={task.priority}
+            onToggle={onToggleTask ? () => onToggleTask(task) : undefined}
+            onPress={(event) => dragTask?.(event, task)}
+            onOpen={() => onOpenTask(task)}
+          />
         {/each}
       </div>
     {/each}
@@ -339,92 +459,69 @@
           {/each}
           {#each column.placed as block (block.item.kind === "task" ? `t:${block.item.task.id}` : `e:${block.item.occurrence.eventId}:${block.item.occurrence.startDate}`)}
             {#if block.item.kind === "task"}
-              {@const item = { ...block, task: block.item.task }}
-              {@const tag = tagOf?.(item.task)}
-              <button
-                type="button"
-                class="block"
-                class:short={item.span < 60}
-                class:cascade={item.cascade}
-                class:done={item.task.isCompleted}
-                class:dragging={taskDrag.preview?.subject === item.task}
-                style:--tag={tag?.colorHex}
-                onpointerdown={(event) => {
-                  tagPress = { event, task: item.task };
+              {@const task = block.item.task}
+              <CalendarItem
+                kind="task"
+                layout="block"
+                id={task.id}
+                title={task.title}
+                time={timeRange(task.dueTime ?? "", task.durationMinutes)}
+                tag={tagOf?.(task)}
+                moreTags={moreTags?.(task)}
+                done={task.isCompleted}
+                priority={task.priority}
+                dragging={taskDrag.preview?.subject === task}
+                top={top(block.start)}
+                height={top(block.span) - 2}
+                left={block.left}
+                width={block.width}
+                resizeLabel={t.calendar.resizeTask(
+                  task.title || t.calendar.untitled,
+                )}
+                onToggle={onToggleTask ? () => onToggleTask(task) : undefined}
+                onPress={(event) => {
+                  tagPress = { event, task };
                   taskDrag.begin(
                     event,
-                    item.task,
+                    task,
                     "move",
                     column.date,
-                    item.start,
-                    item.span,
+                    block.start,
+                    block.span,
                   );
                 }}
-                data-block
-                data-task-id={item.task.id}
-                style:top="{top(item.start)}px"
-                style:height="{top(item.span) - 2}px"
-                style:left={item.left}
-                style:width={item.width}
-                title={t.calendar.openTask(
-                  item.task.title || t.calendar.untitled,
-                )}
-                onclick={() => {
-                  if (!taskDrag.consumeClick()) onOpenTask(item.task);
+                onResizePress={(event) =>
+                  taskDrag.begin(
+                    event,
+                    task,
+                    "resize",
+                    column.date,
+                    block.start,
+                    block.span,
+                  )}
+                onkeydown={(event) => onBlockKeydown(event, block, column.date)}
+                onOpen={() => {
+                  if (!taskDrag.consumeClick()) onOpenTask(task);
                 }}
-              >
-                <span class="title">
-                  {item.task.title || t.calendar.untitled}
-                </span>
-                <span class="time">
-                  {timeRange(
-                    item.task.dueTime ?? "",
-                    item.task.durationMinutes,
-                  )}
-                </span>
-                {#if tag}<span class="tag-name"
-                    >{tag.name}{#if moreTags?.(item.task)}
-                      +{moreTags(item.task)}{/if}</span
-                  >{/if}
-                <!-- svelte-ignore a11y_no_static_element_interactions -->
-                <span
-                  class="handle"
-                  data-resize
-                  title={t.calendar.resizeTask(
-                    item.task.title || t.calendar.untitled,
-                  )}
-                  onpointerdown={(event) => {
-                    event.stopPropagation();
-                    taskDrag.begin(
-                      event,
-                      item.task,
-                      "resize",
-                      column.date,
-                      item.start,
-                      item.span,
-                    );
-                  }}
-                ></span>
-              </button>
+              />
             {:else}
               {@const occurrence = block.item.occurrence}
-              {@const tag = tagOf?.(occurrence)}
-              {@const name = occurrence.title || t.calendar.untitled}
-              <button
-                type="button"
-                class="block event"
-                class:short={block.span < 60}
-                class:cascade={block.cascade}
-                class:dragging={eventDrag.preview?.subject === occurrence}
-                style:--tag={tag?.colorHex}
-                data-block
-                data-event-id={occurrence.eventId}
-                style:top="{top(block.start)}px"
-                style:height="{top(block.span) - 2}px"
-                style:left={block.left}
-                style:width={block.width}
-                title={t.calendar.openEvent(name)}
-                onpointerdown={(event) =>
+              <CalendarItem
+                kind="event"
+                layout="block"
+                id={occurrence.eventId}
+                title={occurrence.title}
+                time={timeRangeOf(occurrence) ?? ""}
+                tag={tagOf?.(occurrence)}
+                dragging={eventDrag.preview?.subject === occurrence}
+                top={top(block.start)}
+                height={top(block.span) - 2}
+                left={block.left}
+                width={block.width}
+                resizeLabel={t.events.resizeHandle(
+                  occurrence.title || t.calendar.untitled,
+                )}
+                onPress={(event) =>
                   eventDrag.begin(
                     event,
                     occurrence,
@@ -433,38 +530,44 @@
                     block.start,
                     block.span,
                   )}
-                onclick={() => {
+                onResizePress={(event) =>
+                  eventDrag.begin(
+                    event,
+                    occurrence,
+                    "resize",
+                    column.date,
+                    block.start,
+                    block.span,
+                  )}
+                onkeydown={(event) => onBlockKeydown(event, block, column.date)}
+                onOpen={() => {
                   if (!eventDrag.consumeClick())
                     onOpenEvent?.(occurrence.eventId);
                 }}
-              >
-                <span class="title">{name}</span>
-                <span class="time">{timeRangeOf(occurrence)}</span>
-                <!-- svelte-ignore a11y_no_static_element_interactions -->
-                <span
-                  class="handle"
-                  data-resize
-                  title={t.events.resizeHandle(name)}
-                  onpointerdown={(event) => {
-                    event.stopPropagation();
-                    eventDrag.begin(
-                      event,
-                      occurrence,
-                      "resize",
-                      column.date,
-                      block.start,
-                      block.span,
-                    );
-                  }}
-                ></span>
-              </button>
+              />
             {/if}
+          {/each}
+
+          {#each column.folded as group (group.start)}
+            <button
+              type="button"
+              class="folded"
+              data-block
+              style:top="{top(group.start)}px"
+              style:height="{top(group.span) - 2}px"
+              style:width="{FOLD_PX - 2}px"
+              aria-label={t.calendar.foldedLabel(group.count)}
+              title={t.calendar.foldedLabel(group.count)}
+              onclick={() => onShowDay?.(column.date)}
+            >
+              +{group.count}
+            </button>
           {/each}
 
           {#if eventDrag.preview && eventDrag.preview.date === column.date}
             {@const preview = eventDrag.preview}
             <div
-              class="block event ghost"
+              class="ghost"
               data-drag-preview
               style:top="{top(preview.start)}px"
               style:height="{top(preview.end - preview.start) - 2}px"
@@ -482,7 +585,7 @@
           {#if taskDrag.preview && taskDrag.preview.date === column.date}
             {@const preview = taskDrag.preview}
             <div
-              class="block ghost"
+              class="ghost"
               data-drag-preview
               style:top="{top(preview.start)}px"
               style:height="{top(preview.end - preview.start) - 2}px"
@@ -585,6 +688,32 @@
     text-transform: uppercase;
   }
 
+  .day {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    min-width: 0;
+    padding: 3px 6px;
+    border: 0;
+    border-radius: var(--radius-control);
+    background: none;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+    cursor: pointer;
+  }
+
+  .day:hover {
+    background: var(--bg-control-hover);
+  }
+
+  .day:focus-visible,
+  .folded:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+
   .head-cell .weekday {
     min-width: 0;
     overflow: hidden;
@@ -624,68 +753,11 @@
     display: flex;
     flex-direction: column;
     gap: 2px;
-    max-height: 96px;
-    padding: 2px;
+    max-height: 110px;
+    padding: 3px 2px;
     overflow-y: auto;
     border-left: 1px solid var(--separator);
     min-width: 0;
-  }
-
-  .chip,
-  .block {
-    border: 0;
-    border-radius: var(--radius-control);
-    background: color-mix(
-      in srgb,
-      var(--tag, var(--tag-fallback)) 14%,
-      var(--bg-card)
-    );
-    color: var(--text-primary);
-    font: inherit;
-    font-size: var(--text-caption);
-    text-align: left;
-    cursor: pointer;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    transition:
-      background-color var(--motion-instant) linear,
-      transform var(--motion-instant) var(--ease-out);
-  }
-
-  .chip:hover,
-  .block:hover {
-    background: color-mix(
-      in srgb,
-      var(--tag, var(--tag-fallback)) 24%,
-      var(--bg-card)
-    );
-  }
-
-  .chip:active,
-  .block:active {
-    transform: scale(0.98);
-  }
-
-  /* Same chip as the month: small radius and the tag's stripe on the left. */
-  .chip {
-    flex: none;
-    padding: 2px 6px;
-    border-left: 3px solid var(--tag, var(--tag-fallback));
-    border-radius: var(--radius-small);
-  }
-
-  /* Inset so the ring is not cut by the scrolling all-day cell or hour grid. */
-  .chip:focus-visible,
-  .block:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: -2px;
-  }
-
-  .chip.done,
-  .block.done {
-    opacity: 0.72;
-    text-decoration: line-through;
   }
 
   .scroller {
@@ -730,7 +802,8 @@
     cursor: crosshair;
   }
 
-  .column.today {
+  /* On its own the day needs no mark: the tint only tells it from its neighbours. */
+  .grid:not(.single) .column.today {
     background-color: color-mix(in srgb, var(--accent) 5%, transparent);
   }
 
@@ -789,146 +862,58 @@
     font-variant-numeric: tabular-nums;
   }
 
-  .block {
-    container-type: inline-size;
+  .folded {
     position: absolute;
-    /* A button centres its text: in a long block the title would be far from its hour. */
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    justify-content: flex-start;
-    min-height: 14px;
-    padding: 2px 8px;
-    line-height: 1.25;
-    border-left: 3px solid var(--tag, var(--tag-fallback));
-  }
-
-  .block.cascade {
-    padding-inline: 3px;
-    box-shadow: 0 0 0 1px var(--bg-panel);
-  }
-
-  .block.cascade:is(:hover, :focus-visible) {
-    z-index: 1;
-  }
-
-  /* No room for a second line: half a tag would show under the title. */
-  .block.short .tag-name {
-    display: none;
-  }
-
-  .block.short .title {
-    white-space: nowrap;
-  }
-
-  /* Under an hour there is one line: it ends in «…» instead of showing half of the next. */
-  .block.short {
-    padding-block: 2px;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  /* The height already tells the hour, so only screen readers need it there. */
-  .block.short:not(.ghost) .time {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-
-  .block .tag-name {
-    align-self: flex-start;
-    max-width: 100%;
-    margin-left: 0;
-    line-height: 14px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .tag-name {
-    margin-left: 4px;
-    padding: 0 5px;
-    border-radius: var(--radius-chip);
-    background: color-mix(in srgb, var(--tag) 28%, transparent);
-    color: color-mix(in srgb, var(--tag) 45%, var(--text-primary));
+    right: 1px;
+    min-height: 18px;
+    padding: 3px 0;
+    border: 0;
+    border-radius: var(--radius-small);
+    background: var(--bg-control);
+    color: var(--text-primary);
+    font: inherit;
     font-size: var(--text-micro);
     font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
   }
 
-  /* A narrow column has room for the title only; the stripe still tells the tag. */
-  @container (max-width: 96px) {
-    .tag-name {
-      display: none;
-    }
-
-    .block:not(.ghost) .time {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
-    }
+  .folded:hover {
+    background: var(--bg-control-hover);
   }
 
-  .chip.event,
-  .block.event {
-    background: color-mix(
-      in srgb,
-      var(--tag, var(--tag-fallback)) 22%,
-      var(--bg-card)
-    );
-    font-weight: 600;
-  }
-
-  .block[data-task-id],
-  .block.event {
-    touch-action: none;
-    cursor: grab;
-  }
-
-  .block.dragging,
-  .block.event.dragging {
-    opacity: 0.35;
-  }
-
-  .block.ghost {
+  .ghost {
+    position: absolute;
     right: 2px;
     left: 0;
-    border: 1px dashed var(--tag, var(--tag-fallback));
+    z-index: 2;
+    box-sizing: border-box;
+    min-height: 18px;
+    padding: 3px 6px;
+    overflow: hidden;
+    border-radius: var(--radius-small);
+    background: var(--ink);
     box-shadow: var(--shadow-raised);
+    color: var(--on-ink);
+    font-size: var(--text-caption);
+    font-weight: 600;
+    line-height: 15px;
     pointer-events: none;
   }
 
-  .handle {
-    position: absolute;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    height: 6px;
-    cursor: ns-resize;
-  }
-
-  .block {
-    white-space: normal;
-  }
-
-  .block .title {
+  .ghost .time {
     display: block;
-    flex: 0 1 auto;
-    min-height: 1lh;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .block .time {
-    display: block;
-    overflow: hidden;
-    color: var(--text-secondary);
-    font-size: var(--text-micro);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
-    text-overflow: ellipsis;
+  }
+
+  .announcement {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 
   .now {

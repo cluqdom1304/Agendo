@@ -88,6 +88,7 @@ describe("TaskDialog", () => {
 
   it("creates a task with date, time, description and reminders", async () => {
     const { api, store, onClose } = await mount();
+    await more();
     await fireEvent.input(title(), { target: { value: "Entrega" } });
     await fireEvent.change(screen.getByLabelText("Fecha"), {
       target: { value: "2026-03-12" },
@@ -115,11 +116,19 @@ describe("TaskDialog", () => {
 
   it("creates a task with a priority (F20-02)", async () => {
     const { store, onClose } = await mount();
+    await more();
     await fireEvent.input(title(), { target: { value: "Pagar" } });
     await fireEvent.click(screen.getByRole("button", { name: "Urgente" }));
     await fireEvent.click(screen.getByRole("button", { name: "Crear tarea" }));
     await waitFor(() => expect(onClose).toHaveBeenCalled());
     expect(store.tasks[0]?.priority).toBe(3);
+  });
+
+  it("keeps the less used fields folded until they are needed (B-10)", async () => {
+    await mount();
+    expect(screen.queryByLabelText("Descripción")).toBeNull();
+    await more();
+    expect(screen.getByLabelText("Descripción")).toBeTruthy();
   });
 
   it("ignores the partial years reported while the date is typed", async () => {
@@ -149,6 +158,7 @@ describe("TaskDialog", () => {
 
   it("refuses a reminder that would already have passed", async () => {
     const { api, onClose } = await mount();
+    await more();
     await fireEvent.input(title(), { target: { value: "Tarde" } });
     await fireEvent.change(screen.getByLabelText("Fecha"), {
       target: { value: "2026-03-10" },
@@ -218,6 +228,10 @@ describe("TaskDialog", () => {
     expect(store.tasks[0].durationMinutes).toBe(80);
   });
 });
+
+/** Unfolds what the form keeps under «Más opciones». */
+const more = () =>
+  fireEvent.click(screen.getByRole("button", { name: /^Más opciones/ }));
 
 describe("TaskDialog editing a task", () => {
   async function edit(task: Task) {
@@ -293,6 +307,7 @@ describe("TaskDialog editing a task", () => {
 
   it("does not offer reminders on a task that is done", async () => {
     await edit({ ...timed, isCompleted: true });
+    await more();
     expect(screen.getByText(/no avisa/)).toBeTruthy();
     expect(screen.queryByRole("button", { name: "15 min antes" })).toBeNull();
   });
@@ -309,6 +324,7 @@ describe("TaskDialog editing a task", () => {
   });
   it("creates a repeating task with its interval and end date (F13-05)", async () => {
     const { store, onClose } = await mount("2026-03-10");
+    await more();
     await fireEvent.input(title(), { target: { value: "Regar" } });
     await fireEvent.change(screen.getByLabelText("Repetir la tarea"), {
       target: { value: "WEEKLY" },
@@ -327,6 +343,7 @@ describe("TaskDialog editing a task", () => {
 
   it("creates a weekly task on chosen weekdays that ends after N times (F17-01)", async () => {
     const { store, onClose } = await mount("2026-03-09");
+    await more();
     await fireEvent.input(title(), { target: { value: "Gimnasio" } });
     await fireEvent.change(screen.getByLabelText("Repetir la tarea"), {
       target: { value: "WEEKLY" },
@@ -346,6 +363,7 @@ describe("TaskDialog editing a task", () => {
 
   it("does not offer to repeat a task without a date and refuses an end before the task", async () => {
     await mount();
+    await more();
     expect(
       (screen.getByLabelText("Repetir la tarea") as HTMLSelectElement).disabled,
     ).toBe(true);
@@ -356,6 +374,7 @@ describe("TaskDialog editing a task", () => {
 
   it("refuses an end date before the task's date", async () => {
     const { api, onClose } = await mount("2026-03-10");
+    await more();
     await fireEvent.input(title(), { target: { value: "Regar" } });
     await fireEvent.change(screen.getByLabelText("Repetir la tarea"), {
       target: { value: "DAILY" },

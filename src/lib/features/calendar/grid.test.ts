@@ -4,6 +4,8 @@ import { makeTask } from "../../testing";
 import {
   addDays,
   addMonths,
+  foldLanes,
+  layoutBlocks,
   layoutDay,
   minutesToTime,
   monthGrid,
@@ -236,5 +238,37 @@ describe("layoutDay", () => {
       [0, 1],
       [0, 1],
     ]);
+  });
+});
+
+describe("foldLanes", () => {
+  const entry = (key: string, start: number, span: number) => ({
+    item: key,
+    key,
+    start,
+    span,
+  });
+
+  it("leaves alone what fits side by side", () => {
+    const blocks = layoutBlocks([entry("a", 540, 60), entry("b", 540, 60)]);
+    const { shown, folded } = foldLanes(blocks, 2);
+    expect(shown.map((block) => block.item)).toEqual(["a", "b"]);
+    expect(folded).toEqual([]);
+  });
+
+  it("gathers the rest of each group over the time it takes", () => {
+    const blocks = layoutBlocks([
+      entry("long", 480, 240),
+      entry("b", 540, 30),
+      entry("c", 540, 60),
+      entry("d", 555, 90),
+      entry("later", 900, 30),
+    ]);
+    const { shown, folded } = foldLanes(blocks, 2);
+    expect(shown.map((block) => [block.item, block.lanes])).toEqual([
+      ["long", 1],
+      ["later", 1],
+    ]);
+    expect(folded).toEqual([{ start: 540, span: 105, count: 3 }]);
   });
 });

@@ -19,10 +19,17 @@ export type ShortcutId =
   | "viewMonth"
   | "goAgenda"
   | "goNotes"
-  | "goToday";
+  | "goToday"
+  | "blockEarlier"
+  | "blockLater"
+  | "blockPreviousDay"
+  | "blockNextDay"
+  | "blockShorter"
+  | "blockLonger";
 
-/** Where the keyboard focus is: a title input, the list itself (body or a row), or elsewhere. */
-export type FocusContext = "title" | "list" | "other";
+/** Where the keyboard focus is: a title input, the list itself (body or a row), a task or event
+ * of the calendar, or elsewhere. */
+export type FocusContext = "title" | "list" | "block" | "other";
 
 interface Binding {
   id: ShortcutId;
@@ -33,6 +40,7 @@ interface Binding {
   code?: string;
   ctrl?: boolean;
   shift?: boolean;
+  alt?: boolean;
   /** `anywhere` also fires while typing; the others only in their focus context. */
   scope: FocusContext | "anywhere";
 }
@@ -77,6 +85,24 @@ export const BINDINGS: readonly Binding[] = [
     shift: true,
     scope: "anywhere",
   },
+  { id: "blockEarlier", key: "ArrowUp", alt: true, scope: "block" },
+  { id: "blockLater", key: "ArrowDown", alt: true, scope: "block" },
+  { id: "blockPreviousDay", key: "ArrowLeft", alt: true, scope: "block" },
+  { id: "blockNextDay", key: "ArrowRight", alt: true, scope: "block" },
+  {
+    id: "blockShorter",
+    key: "ArrowUp",
+    alt: true,
+    shift: true,
+    scope: "block",
+  },
+  {
+    id: "blockLonger",
+    key: "ArrowDown",
+    alt: true,
+    shift: true,
+    scope: "block",
+  },
 ];
 
 export const ROW_ATTRIBUTE = "data-task-row";
@@ -104,7 +130,7 @@ export function findShortcut(
         : candidate.key.toLowerCase() === event.key.toLowerCase()) &&
       Boolean(candidate.ctrl) === ctrl &&
       Boolean(candidate.shift) === event.shiftKey &&
-      !event.altKey &&
+      Boolean(candidate.alt) === event.altKey &&
       (candidate.scope === "anywhere" || candidate.scope === context),
   );
   return binding?.id ?? null;

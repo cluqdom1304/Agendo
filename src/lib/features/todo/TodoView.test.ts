@@ -64,7 +64,7 @@ describe("document layout", () => {
       makeTask({ id: "o", title: "Antigua", dueDate: "2026-03-01" }),
       makeTask({ id: "n", title: "Reciente", dueDate: "2026-03-12" }),
     ]);
-    expect(screen.getByText("POR HACER")).toBeTruthy();
+    expect(screen.getByText("SIN FECHA")).toBeTruthy();
     expect(screen.getByText("AGENDA")).toBeTruthy();
     const days = screen.getAllByRole("heading", { level: 3 });
     expect(days.map((day) => day.textContent?.slice(0, 10))).toEqual([
@@ -180,7 +180,7 @@ describe("document layout", () => {
       within(filters).getByRole("button", { name: "Vencidas" }),
     );
     expect(rowTitles()).toEqual(["Pasado"]);
-    expect(screen.queryByText("POR HACER")).toBeNull();
+    expect(screen.queryByText("SIN FECHA")).toBeNull();
 
     await fireEvent.click(
       within(filters).getByRole("button", { name: "Todas" }),

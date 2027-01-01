@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { INBOX_HIDE_WIDTH, InboxState } from "./inbox.svelte";
+import {
+  INBOX_CALENDAR_WIDTH,
+  INBOX_HIDE_WIDTH,
+  InboxState,
+} from "./inbox.svelte";
 
 describe("InboxState (F20-04)", () => {
   it("is open in a wide window and hidden in a narrow one", () => {
@@ -27,5 +31,15 @@ describe("InboxState (F20-04)", () => {
     state.toggle();
     state.setWidth(1400);
     expect(state.open).toBe(true);
+  });
+
+  it("starts folded in a calendar short of room, with its own choice", () => {
+    const state = new InboxState(INBOX_CALENDAR_WIDTH - 1);
+    expect(state.open).toBe(true);
+    expect(state.openInCalendar).toBe(false);
+    state.toggle(true);
+    expect(state.openInCalendar).toBe(true);
+    expect(state.open).toBe(true);
+    expect(new InboxState(INBOX_CALENDAR_WIDTH).openInCalendar).toBe(true);
   });
 });

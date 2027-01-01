@@ -19,7 +19,13 @@ function mount(seed: (api: FakeEventsApi) => void = () => undefined) {
   });
   const onOpenEvent = vi.fn();
   const onNewEvent = vi.fn();
-  render(EventsView, { store, view, onOpenEvent, onNewEvent });
+  render(EventsView, {
+    onShowCalendar: vi.fn(),
+    store,
+    view,
+    onOpenEvent,
+    onNewEvent,
+  });
   return { api, store, onOpenEvent, onNewEvent };
 }
 

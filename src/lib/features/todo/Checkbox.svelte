@@ -5,6 +5,8 @@
     disabled?: boolean;
     /** 0 none … 3 urgent (D-93): the ring takes the colour of the level (F20-02). */
     priority?: number;
+    /** Smaller, for the calendar; there it also takes the focus, as no row holds it. */
+    compact?: boolean;
     onToggle: () => void;
   }
 
@@ -13,6 +15,7 @@
     label,
     disabled = false,
     priority = 0,
+    compact = false,
     onToggle,
   }: Props = $props();
 
@@ -27,8 +30,9 @@
   aria-checked={checked}
   aria-label={label}
   {disabled}
-  tabindex="-1"
+  tabindex={compact ? 0 : -1}
   class="checkbox"
+  class:compact
   class:checked
   class:prioritized={ring !== undefined}
   style:--ring={ring}
@@ -58,6 +62,24 @@
       border-color var(--motion-fast) var(--ease-out),
       border-radius var(--motion-base) var(--ease-spring),
       transform var(--motion-fast) var(--ease-spring);
+  }
+
+  .checkbox.compact {
+    position: relative;
+    width: 15px;
+    height: 15px;
+  }
+
+  /* A comfortable target around the small circle. */
+  .checkbox.compact::after {
+    content: "";
+    position: absolute;
+    inset: -5px;
+  }
+
+  .compact .mark {
+    width: 10px;
+    height: 10px;
   }
 
   /* The level shows in the ring and a faint fill; the label names it for screen readers. */

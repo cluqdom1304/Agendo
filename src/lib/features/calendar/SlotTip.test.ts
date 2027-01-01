@@ -29,11 +29,11 @@ describe("SlotTip (F24)", () => {
       { id: "a", title: "x" },
       () => {},
     );
-    // 17:20 at 48 px/hour: the 17:15 quarter.
+    // 17:20 at 60 px/hour: the 17:15 quarter.
     window.dispatchEvent(
       new MouseEvent("pointermove", {
         clientX: 10,
-        clientY: (17 + 20 / 60) * 48,
+        clientY: (17 + 20 / 60) * 60,
       }),
     );
     await waitFor(() =>

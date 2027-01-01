@@ -5,10 +5,14 @@
   import type { EventOccurrence, Tag, Task } from "../../types";
   import { timeRangeOf } from "../events/occurrences";
   import { isSameMonth, monthGrid, type WeekDay } from "./grid";
+  import CalendarItem from "./CalendarItem.svelte";
   import { dayNumber, weekdayName } from "./labels";
 
-  /** Chips shown in a day cell before the "more" link. */
-  const VISIBLE_TASKS = 3;
+  /** Items a day shows before the "more" link, at least; a taller window shows more. */
+  const MIN_VISIBLE = 3;
+  /** Height of an item with its gap, and of the rest of a cell (number and "more"). */
+  const ITEM_PX = 23;
+  const CELL_PX = 52;
 
   interface Props {
     anchor: string;
@@ -21,7 +25,10 @@
     focusSeconds?: Map<string, number>;
     label: string;
     onShowDay: (date: string) => void;
+    /** Starts a task on a day; without it the cells have no «+». */
+    onNewTask?: (date: string) => void;
     onOpenTask: (task: Task) => void;
+    onToggleTask?: (task: Task) => void;
     onOpenEvent?: (eventId: string) => void;
     /** The task's tag, which gives its colour and the small name on the event. */
     tagOf?: (item: Pick<Task, "tagIds">) => Tag | undefined;
@@ -40,15 +47,37 @@
     focusSeconds,
     label,
     onShowDay,
+    onNewTask,
     onOpenTask,
+    onToggleTask,
     onOpenEvent,
     tagOf,
     moreTags,
     dragTask,
   }: Props = $props();
 
+  let monthEl = $state<HTMLElement>();
+  let monthHeight = $state(0);
+
+  $effect(() => {
+    const node = monthEl;
+    if (!node || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(
+      () => (monthHeight = node.clientHeight),
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  });
+
+  const grid = $derived(monthGrid(anchor, firstDay));
+  const visible = $derived(
+    Math.max(
+      MIN_VISIBLE,
+      Math.floor((monthHeight / grid.length - CELL_PX) / ITEM_PX),
+    ),
+  );
   const weeks = $derived(
-    monthGrid(anchor, firstDay).map((week) =>
+    grid.map((week) =>
       week.map((date) => {
         const entries = [
           ...(eventsByDate?.get(date) ?? []).map((occurrence) => ({
@@ -66,8 +95,8 @@
           date,
           outside: !isSameMonth(date, anchor),
           isToday: date === today,
-          shown: entries.slice(0, VISIBLE_TASKS),
-          hidden: Math.max(entries.length - VISIBLE_TASKS, 0),
+          shown: entries.slice(0, visible),
+          hidden: Math.max(entries.length - visible, 0),
           focus: focusSeconds?.get(date) ?? 0,
         };
       }),
@@ -75,7 +104,13 @@
   );
 </script>
 
-<div class="month" role="grid" aria-label={label} style:--rows={weeks.length}>
+<div
+  class="month"
+  role="grid"
+  aria-label={label}
+  bind:this={monthEl}
+  style:--rows={weeks.length}
+>
   <div class="row" role="row">
     {#each weeks[0] as day (day.date)}
       <div class="weekday" role="columnheader">{weekdayName(day.date)}</div>
@@ -91,52 +126,68 @@
           role="gridcell"
           data-date={day.date}
         >
-          <button
-            type="button"
-            class="number"
-            aria-label={t.calendar.goToDay(day.date)}
-            onclick={() => onShowDay(day.date)}
-          >
-            {dayNumber(day.date)}
-          </button>
+          <div class="cell-head">
+            {#if onNewTask}
+              <button
+                type="button"
+                class="add"
+                aria-label={t.calendar.createAt(day.date)}
+                title={t.calendar.createAt(day.date)}
+                onclick={() => onNewTask(day.date)}
+              >
+                <svg
+                  viewBox="0 0 16 16"
+                  width="12"
+                  height="12"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M8 3v10M3 8h10"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                  />
+                </svg>
+              </button>
+            {/if}
+            <button
+              type="button"
+              class="number"
+              aria-label={t.calendar.goToDay(day.date)}
+              onclick={() => onShowDay(day.date)}
+            >
+              {dayNumber(day.date)}
+            </button>
+          </div>
           {#each day.shown as entry (entry.key)}
             {#if entry.occurrence}
               {@const occurrence = entry.occurrence}
-              {@const tag = tagOf?.(occurrence)}
-              {@const name = occurrence.title || t.calendar.untitled}
-              <button
-                type="button"
-                class="chip event"
-                data-event-id={occurrence.eventId}
-                style:--tag={tag?.colorHex}
-                title={t.calendar.openEvent(name)}
-                onclick={() => onOpenEvent?.(occurrence.eventId)}
-              >
-                {#if timeRangeOf(occurrence)}<span class="time"
-                    >{occurrence.startTime}</span
-                  >{/if}
-                <span class="title">{name}</span>
-              </button>
+              <CalendarItem
+                kind="event"
+                id={occurrence.eventId}
+                title={occurrence.title}
+                time={timeRangeOf(occurrence)
+                  ? (occurrence.startTime ?? "")
+                  : ""}
+                tag={tagOf?.(occurrence)}
+                onOpen={() => onOpenEvent?.(occurrence.eventId)}
+              />
             {:else if entry.task}
               {@const task = entry.task}
-              {@const tag = tagOf?.(task)}
-              <button
-                type="button"
-                class="chip"
-                data-task-id={task.id}
-                class:done={task.isCompleted}
-                style:--tag={tag?.colorHex}
-                onpointerdown={(event) => dragTask?.(event, task)}
-                title={t.calendar.openTask(task.title || t.calendar.untitled)}
-                onclick={() => onOpenTask(task)}
-              >
-                {#if task.dueTime}<span class="time">{task.dueTime}</span>{/if}
-                <span class="title">{task.title || t.calendar.untitled}</span>
-                {#if tag}<span class="tag-name"
-                    >{tag.name}{#if moreTags?.(task)}
-                      +{moreTags(task)}{/if}</span
-                  >{/if}
-              </button>
+              <CalendarItem
+                kind="task"
+                id={task.id}
+                title={task.title}
+                time={task.dueTime ?? ""}
+                tag={tagOf?.(task)}
+                moreTags={moreTags?.(task)}
+                done={task.isCompleted}
+                priority={task.priority}
+                onToggle={onToggleTask ? () => onToggleTask(task) : undefined}
+                onPress={(event) => dragTask?.(event, task)}
+                onOpen={() => onOpenTask(task)}
+              />
             {/if}
           {/each}
           {#if day.hidden > 0}
@@ -197,7 +248,6 @@
   }
 
   .cell {
-    container-type: inline-size;
     display: flex;
     flex-direction: column;
     gap: 2px;
@@ -217,10 +267,42 @@
     opacity: 0.62;
   }
 
+  .cell-head {
+    display: flex;
+    flex: none;
+    align-items: center;
+  }
+
+  /* Out of the way until the day is pointed at or reached with the keyboard. */
+  .add {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-chip);
+    background: none;
+    color: var(--text-secondary);
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity var(--motion-instant) linear;
+  }
+
+  .cell:hover .add,
+  .add:focus-visible {
+    opacity: 1;
+  }
+
+  .add:hover {
+    background: var(--bg-control-hover);
+    color: var(--text-primary);
+  }
+
   .number {
     display: grid;
     place-items: center;
-    align-self: flex-end;
+    margin-left: auto;
     min-width: 24px;
     height: 24px;
     padding: 0 6px;
@@ -248,98 +330,6 @@
   .cell.today .number {
     background: var(--accent);
     color: var(--on-accent);
-    font-weight: 600;
-  }
-
-  .chip {
-    flex: none;
-    padding: 2px 6px;
-    border: 0;
-    border-radius: var(--radius-small);
-    border-left: 3px solid var(--tag, var(--tag-fallback));
-    background: color-mix(
-      in srgb,
-      var(--tag, var(--tag-fallback)) 14%,
-      var(--bg-card)
-    );
-    color: var(--text-primary);
-    font: inherit;
-    font-size: var(--text-caption);
-    text-align: left;
-    cursor: pointer;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    display: flex;
-    align-items: baseline;
-    min-width: 0;
-    transition:
-      background-color var(--motion-instant) linear,
-      transform var(--motion-instant) var(--ease-out);
-  }
-
-  .chip .title {
-    flex: 1 1 auto;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .chip .tag-name {
-    flex: 0 1 auto;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .chip:hover {
-    background: color-mix(
-      in srgb,
-      var(--tag, var(--tag-fallback)) 24%,
-      var(--bg-card)
-    );
-  }
-
-  .chip:active {
-    transform: scale(0.98);
-  }
-
-  .chip.event {
-    background: color-mix(
-      in srgb,
-      var(--tag, var(--tag-fallback)) 22%,
-      var(--bg-card)
-    );
-    font-weight: 600;
-  }
-
-  .chip.done {
-    opacity: 0.72;
-    text-decoration: line-through;
-  }
-
-  .time {
-    flex: none;
-    color: var(--text-secondary);
-    margin-right: 4px;
-    font-variant-numeric: tabular-nums;
-  }
-
-  /* In a narrow day the title matters more than its hour, which opening the task shows. */
-  @container (max-width: 110px) {
-    .chip .time,
-    .chip .tag-name {
-      display: none;
-    }
-  }
-
-  .tag-name {
-    margin-left: 4px;
-    padding: 0 5px;
-    border-radius: var(--radius-chip);
-    background: color-mix(in srgb, var(--tag) 28%, transparent);
-    color: color-mix(in srgb, var(--tag) 45%, var(--text-primary));
-    font-size: var(--text-micro);
     font-weight: 600;
   }
 
@@ -387,7 +377,7 @@
 
   .number:focus-visible,
   .focus-total:focus-visible,
-  .chip:focus-visible,
+  .add:focus-visible,
   .more:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 1px;

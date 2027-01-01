@@ -554,6 +554,10 @@ Orden sugerido; las secciones «Auditoría A2–A4», «A6–A12», «A8» y «A
 - [ ] UI-01 `[H]`: con el trackpad, seguir desplazando al llegar al final y al principio en todas las secciones, la barra lateral, las notas y los diálogos: la ventana no se mueve ni deja hueco transparente.
 - [ ] UI-02 `[H]`: bajar en una sección, ir a otra y volver: sigue donde estaba.
 - [ ] UI-03 `[H]`: abrir «Nuevo evento» y el detalle de una tarea con la ventana pequeña: los botones del pie y la ✕ se ven siempre.
-- [ ] UI-04 `[H]`: en Semana, con tres o más tareas a la misma hora, pasar el ratón por encima: la señalada se ve entera y se puede arrastrar.
+- [ ] UI-04 `[H]`: en Semana, con tres o más tareas a la misma hora, las que no caben se juntan en «+N», que abre el día con todas.
 - [ ] UI-05 `[H]`: escribir un título largo en una nota: crece por líneas; Intro y la flecha abajo desde el final pasan al texto.
 - [ ] UI-06 `[H]`: «Nueva tarea» en Hoy crea la tarea en el día elegido en la tira.
+- [ ] UI-07 `[H]`: completar una tarea desde su círculo en Semana y Mes; ni se abre ni se arrastra.
+- [ ] UI-08 `[H]`: con Tab hasta una tarea del calendario, moverla con Alt y las flechas y cambiar su duración con Alt+Mayús+↑/↓; el foco la sigue.
+- [ ] UI-09 `[H]`: tareas y eventos se distinguen a simple vista en los temas claro y oscuro, al 100 %, 125 % y 150 %.
+- [ ] UI-10 `[H]`: en «Nueva tarea», «Más opciones» abre y cierra sin perder lo escrito; Eventos se abre desde Calendario.

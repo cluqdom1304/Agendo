@@ -28,7 +28,7 @@ describe("InboxPanel (F20-04)", () => {
       makeTask({ id: "c", title: "Hecha", isCompleted: true }),
     ]);
     expect(
-      screen.getByRole("complementary", { name: "Bandeja de entrada" }),
+      screen.getByRole("complementary", { name: "Sin fecha" }),
     ).toBeTruthy();
     expect(screen.queryByText("Con fecha")).toBeNull();
     expect(screen.queryByText("Hecha")).toBeNull();
@@ -43,9 +43,9 @@ describe("InboxPanel (F20-04)", () => {
 
   it("adds an undated task from its field", async () => {
     const { store } = await mount([]);
-    expect(screen.getByText("Bandeja vacía")).toBeTruthy();
+    expect(screen.getByText("Nada pendiente")).toBeTruthy();
     const field = screen.getByRole("textbox", {
-      name: "Añadir a la bandeja de entrada",
+      name: "Añadir una tarea sin fecha",
     });
     await fireEvent.input(field, { target: { value: "Llamar a Ana" } });
     await fireEvent.submit(field.closest("form") as HTMLFormElement);
@@ -72,7 +72,7 @@ describe("InboxPanel (F20-04)", () => {
     try {
       const { api } = await mount([]);
       const field = screen.getByRole("textbox", {
-        name: "Añadir a la bandeja de entrada",
+        name: "Añadir una tarea sin fecha",
       });
       await fireEvent.input(field, {
         target: { value: "Regar plantas pasado mañana #casa #otra" },
@@ -95,7 +95,7 @@ describe("InboxPanel (F20-04)", () => {
   it("Esc keeps the field's text as typed", async () => {
     const { api } = await mount([]);
     const field = screen.getByRole("textbox", {
-      name: "Añadir a la bandeja de entrada",
+      name: "Añadir una tarea sin fecha",
     });
     await fireEvent.input(field, { target: { value: "Serie de hoy" } });
     await fireEvent.keyDown(field, { key: "Escape" });
@@ -129,9 +129,9 @@ describe("InboxPanel (F20-04)", () => {
     try {
       const row = screen.getByText("Comprar pan").closest("li") as HTMLElement;
       await fireEvent.pointerDown(row, { button: 0, clientX: 5, clientY: 5 });
-      // 148 px below the top of the column at 48 px/hour is 3 h 04 min: the 03:00 quarter.
-      await fireEvent.pointerMove(window, { clientX: 50, clientY: 248 });
-      await fireEvent.pointerUp(window, { clientX: 50, clientY: 248 });
+      // 184 px below the top of the column at 60 px/hour is 3 h 04 min: the 03:00 quarter.
+      await fireEvent.pointerMove(window, { clientX: 50, clientY: 284 });
+      await fireEvent.pointerUp(window, { clientX: 50, clientY: 284 });
       await waitFor(() =>
         expect(store.find("a")).toMatchObject({
           dueDate: "2026-03-11",

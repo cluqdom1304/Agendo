@@ -100,7 +100,7 @@ export function systemFirstDay(
 
 export const MINUTES_PER_DAY = 24 * 60;
 /** Pixels per hour of the time grid. The whole day is 24 of them; the grid scrolls. */
-export const HOUR_PX = 48;
+export const HOUR_PX = 60;
 /** Dragging snaps to this many minutes. */
 export const SNAP_MINUTES = 15;
 
@@ -192,6 +192,44 @@ export function layoutBlocks<T>(
   }
   closeCluster();
   return placed;
+}
+
+/** Blocks that did not fit side by side, gathered in one button over the time they take. */
+export interface FoldedBlocks {
+  start: number;
+  span: number;
+  count: number;
+}
+
+/**
+ * Keeps at most `max` blocks side by side so their titles can be read, and folds the rest of
+ * each group of overlapping blocks. `blocks` come from [`layoutBlocks`], in order of start.
+ */
+export function foldLanes<T>(
+  blocks: readonly Block<T>[],
+  max: number,
+): { shown: (Block<T> & { folded: boolean })[]; folded: FoldedBlocks[] } {
+  const shown: (Block<T> & { folded: boolean })[] = [];
+  const folded: FoldedBlocks[] = [];
+  let clusterEnd = -1;
+  let hidden: FoldedBlocks | null = null;
+  for (const block of blocks) {
+    const end = block.start + block.span;
+    if (block.start >= clusterEnd) hidden = null;
+    clusterEnd = Math.max(clusterEnd, end);
+    if (block.lanes <= max) {
+      shown.push({ ...block, folded: false });
+    } else if (block.lane < max - 1) {
+      shown.push({ ...block, lanes: max - 1, folded: true });
+    } else if (hidden) {
+      hidden.span = Math.max(hidden.start + hidden.span, end) - hidden.start;
+      hidden.count += 1;
+    } else {
+      hidden = { start: block.start, span: block.span, count: 1 };
+      folded.push(hidden);
+    }
+  }
+  return { shown, folded };
 }
 
 /** Tasks with a time, side by side when their blocks would overlap. */

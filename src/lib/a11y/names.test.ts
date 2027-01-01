@@ -76,6 +76,8 @@ describe("accessible names", () => {
         onOpenTask: () => undefined,
         onOpenEvent: () => undefined,
         onNewEvent: () => undefined,
+        onNewTask: () => undefined,
+        onShowEvents: () => undefined,
       });
       expect(unnamedControls(container)).toEqual([]);
     },

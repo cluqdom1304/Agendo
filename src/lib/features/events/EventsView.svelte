@@ -13,9 +13,11 @@
     view: ViewStore;
     onOpenEvent: (eventId: string) => void;
     onNewEvent: () => void;
+    onShowCalendar: () => void;
   }
 
-  let { store, view, onOpenEvent, onNewEvent }: Props = $props();
+  let { store, view, onOpenEvent, onNewEvent, onShowCalendar }: Props =
+    $props();
   const l = t.events;
 
   /** Days ahead, today included, that the view lists. */
@@ -63,6 +65,9 @@
       <p class="view-sub">{l.horizon}</p>
     </div>
     <div class="view-actions">
+      <button type="button" class="btn" onclick={onShowCalendar}>
+        {t.sidebar.calendar}
+      </button>
       <button type="button" class="btn primary" onclick={onNewEvent}>
         {l.newEvent}
       </button>

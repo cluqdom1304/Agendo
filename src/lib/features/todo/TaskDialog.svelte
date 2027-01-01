@@ -81,6 +81,11 @@
     task ? pending(task.reminders).map(toInput) : [],
   );
   let remindersTouched = $state(false);
+  // Folded while there is nothing in it, so the form fits without scrolling (B-10).
+  // svelte-ignore state_referenced_locally
+  let moreOpen = $state(
+    priority > 0 || startRepeat !== null || inputs.length > 0,
+  );
   let attempted = $state(false);
   let saving = $state(false);
   let endError = $state(false);
@@ -141,9 +146,13 @@
     for (const tag of capture.tags) {
       if (!tagIds.includes(tag.id)) tagIds = [...tagIds, tag.id];
     }
-    if (capture.priority > 0) priority = capture.priority;
+    if (capture.priority > 0) {
+      priority = capture.priority;
+      moreOpen = true;
+    }
     const repeat = parseRule(capture.rrule);
     if (repeat) {
+      moreOpen = true;
       repeatFreq = repeat.freq;
       repeatInterval = repeat.interval;
       repeatDays = repeat.days;
@@ -215,6 +224,8 @@
   async function submit() {
     applyCapture();
     attempted = true;
+    // What has to be corrected must be in sight.
+    if (pastReminder || untilBefore) moreOpen = true;
     if (
       saving ||
       title.trim() === "" ||
@@ -396,130 +407,156 @@
       </section>
     {/if}
 
-    <section class="block" aria-label={t.priority.label}>
-      <span class="label">{t.priority.label}</span>
-      <div class="durations">
-        {#each t.priority.levels as name, level (level)}
-          <button
-            type="button"
-            class="toggle-chip priority"
-            aria-pressed={priority === level}
-            onclick={() => (priority = level)}
-          >
-            <span class="dot" style:--level="var(--priority-{level})"></span>
-            {name}
-          </button>
-        {/each}
-      </div>
-    </section>
+    <button
+      type="button"
+      class="more"
+      aria-expanded={moreOpen}
+      onclick={() => (moreOpen = !moreOpen)}
+    >
+      <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
+        <path
+          d="M6 3.5L10.5 8 6 12.5"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+      {t.newTask.moreOptions}
+      {#if !moreOpen}<span class="hint">{t.newTask.moreOptionsHint}</span>{/if}
+    </button>
 
-    {#if !editing}
-      <label class="block">
-        <span class="label">{t.newTask.descriptionLabel}</span>
-        <textarea
-          class="text"
-          rows="4"
-          placeholder={t.newTask.descriptionPlaceholder}
-          bind:value={description}></textarea>
-      </label>
-    {/if}
-
-    <div class="block">
-      <span class="label">{t.recurrence.label}</span>
-      <div class="repeat">
-        <select
-          class="text"
-          aria-label={t.recurrence.taskLabel}
-          disabled={!dueDate}
-          bind:value={repeatFreq}
-        >
-          <option value="">{t.recurrence.never}</option>
-          {#each FREQS as freq (freq)}
-            <option value={freq}>{t.recurrence.units[freq].one}</option>
+    {#if moreOpen}
+      <section class="block" aria-label={t.priority.label}>
+        <span class="label">{t.priority.label}</span>
+        <div class="durations">
+          {#each t.priority.levels as name, level (level)}
+            <button
+              type="button"
+              class="toggle-chip priority"
+              aria-pressed={priority === level}
+              onclick={() => (priority = level)}
+            >
+              <span class="dot" style:--level="var(--priority-{level})"></span>
+              {name}
+            </button>
           {/each}
-        </select>
-        {#if repeatFreq}
-          <label class="block">
-            <span class="label">
-              {t.recurrence.intervalLabel}
-              ({t.recurrence.units[repeatFreq].many})
-            </span>
-            <input
-              class="text"
-              type="number"
-              min="1"
-              max="365"
-              step="1"
-              bind:value={repeatInterval}
-            />
-          </label>
-          {#if repeatFreq === "WEEKLY"}
-            <div class="days" role="group" aria-label={t.recurrence.daysLabel}>
-              {#each DAY_CODES as code (code)}
-                <button
-                  type="button"
-                  class="day"
-                  aria-pressed={repeatDays.includes(code)}
-                  aria-label={t.recurrence.dayNames[code]}
-                  title={t.recurrence.dayNames[code]}
-                  onclick={() => toggleDay(code)}
-                >
-                  {t.recurrence.dayInitials[code]}
-                </button>
-              {/each}
-            </div>
+        </div>
+      </section>
+
+      {#if !editing}
+        <label class="block">
+          <span class="label">{t.newTask.descriptionLabel}</span>
+          <textarea
+            class="text"
+            rows="4"
+            placeholder={t.newTask.descriptionPlaceholder}
+            bind:value={description}></textarea>
+        </label>
+      {/if}
+
+      <div class="block">
+        <span class="label">{t.recurrence.label}</span>
+        <div class="repeat">
+          <select
+            class="text"
+            aria-label={t.recurrence.taskLabel}
+            disabled={!dueDate}
+            bind:value={repeatFreq}
+          >
+            <option value="">{t.recurrence.never}</option>
+            {#each FREQS as freq (freq)}
+              <option value={freq}>{t.recurrence.units[freq].one}</option>
+            {/each}
+          </select>
+          {#if repeatFreq}
+            <label class="block">
+              <span class="label">
+                {t.recurrence.intervalLabel}
+                ({t.recurrence.units[repeatFreq].many})
+              </span>
+              <input
+                class="text"
+                type="number"
+                min="1"
+                max="365"
+                step="1"
+                bind:value={repeatInterval}
+              />
+            </label>
+            {#if repeatFreq === "WEEKLY"}
+              <div
+                class="days"
+                role="group"
+                aria-label={t.recurrence.daysLabel}
+              >
+                {#each DAY_CODES as code (code)}
+                  <button
+                    type="button"
+                    class="day"
+                    aria-pressed={repeatDays.includes(code)}
+                    aria-label={t.recurrence.dayNames[code]}
+                    title={t.recurrence.dayNames[code]}
+                    onclick={() => toggleDay(code)}
+                  >
+                    {t.recurrence.dayInitials[code]}
+                  </button>
+                {/each}
+              </div>
+            {/if}
+            <label class="block">
+              <span class="label">{t.recurrence.untilLabel}</span>
+              <input
+                class="text"
+                type="date"
+                bind:value={repeatUntil}
+                oninput={() => (repeatCount = null)}
+              />
+            </label>
+            <label class="block">
+              <span class="label">{t.recurrence.countLabel}</span>
+              <input
+                class="text"
+                type="number"
+                min="1"
+                max="999"
+                step="1"
+                bind:value={repeatCount}
+                oninput={() => (repeatUntil = "")}
+              />
+            </label>
           {/if}
-          <label class="block">
-            <span class="label">{t.recurrence.untilLabel}</span>
-            <input
-              class="text"
-              type="date"
-              bind:value={repeatUntil}
-              oninput={() => (repeatCount = null)}
-            />
-          </label>
-          <label class="block">
-            <span class="label">{t.recurrence.countLabel}</span>
-            <input
-              class="text"
-              type="number"
-              min="1"
-              max="999"
-              step="1"
-              bind:value={repeatCount}
-              oninput={() => (repeatUntil = "")}
-            />
-          </label>
+        </div>
+        {#if !dueDate}
+          <p class="hint">{t.recurrence.needsDate}</p>
+        {:else if untilBefore}
+          <p class="hint error" role="alert">{t.recurrence.untilBefore}</p>
         {/if}
       </div>
-      {#if !dueDate}
-        <p class="hint">{t.recurrence.needsDate}</p>
-      {:else if untilBefore}
-        <p class="hint error" role="alert">{t.recurrence.untilBefore}</p>
-      {/if}
-    </div>
 
-    <section class="block" aria-label={t.newTask.remindersHeading}>
-      <span class="label">{t.newTask.remindersHeading}</span>
-      {#if isDone}
-        <p class="hint">{t.newTask.doneNoReminders}</p>
-      {:else}
-        <div class="reminders">
-          <ReminderEditor
-            dueDate={dueDate || null}
-            dueTime={dueTime || null}
-            reminders={drafts}
-            {now}
-            showTime={false}
-            onSetTime={setTime}
-            onChange={(next) => {
-              inputs = next;
-              remindersTouched = true;
-            }}
-          />
-        </div>
-      {/if}
-    </section>
+      <section class="block" aria-label={t.newTask.remindersHeading}>
+        <span class="label">{t.newTask.remindersHeading}</span>
+        {#if isDone}
+          <p class="hint">{t.newTask.doneNoReminders}</p>
+        {:else}
+          <div class="reminders">
+            <ReminderEditor
+              dueDate={dueDate || null}
+              dueTime={dueTime || null}
+              reminders={drafts}
+              {now}
+              showTime={false}
+              onSetTime={setTime}
+              onChange={(next) => {
+                inputs = next;
+                remindersTouched = true;
+              }}
+            />
+          </div>
+        {/if}
+      </section>
+    {/if}
 
     {#if attempted && pastReminder}
       <p class="error" role="alert">{t.newTask.pastReminder}</p>
@@ -575,6 +612,40 @@
     color: var(--text-secondary);
     font-size: var(--text-caption);
     font-weight: 600;
+  }
+
+  .more {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 0;
+    border: 0;
+    border-radius: var(--radius-small);
+    background: none;
+    color: var(--text-primary);
+    font: inherit;
+    font-size: var(--text-callout);
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .more svg {
+    transition: transform var(--motion-fast) var(--ease-out);
+  }
+
+  .more[aria-expanded="true"] svg {
+    transform: rotate(90deg);
+  }
+
+  .more .hint {
+    font-weight: 400;
+  }
+
+  .more:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
   }
 
   .text {

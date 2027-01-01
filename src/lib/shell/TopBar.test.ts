@@ -70,7 +70,7 @@ describe("TopBar (F19-03)", () => {
     const onToggleInbox = vi.fn();
     mount({ inboxAvailable: true, inboxOpen: true, onToggleInbox });
     const toggle = screen.getByRole("button", {
-      name: "Mostrar u ocultar la bandeja de entrada",
+      name: "Mostrar u ocultar las tareas sin fecha",
     });
     expect(toggle.getAttribute("aria-pressed")).toBe("true");
     await fireEvent.click(toggle);
@@ -81,7 +81,7 @@ describe("TopBar (F19-03)", () => {
     mount();
     expect(
       screen.queryByRole("button", {
-        name: "Mostrar u ocultar la bandeja de entrada",
+        name: "Mostrar u ocultar las tareas sin fecha",
       }),
     ).toBeNull();
   });

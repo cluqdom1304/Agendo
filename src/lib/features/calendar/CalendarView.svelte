@@ -38,6 +38,9 @@
     onOpenEvent: (eventId: string) => void;
     /** Opens the dialog of a new event on a day, at a time if one is given. */
     onNewEvent: (date: string, time: string | null) => void;
+    onNewTask: (date: string) => void;
+    /** Opens the list of events. */
+    onShowEvents: () => void;
     /** The session in progress: a change to it or to the totals reloads the history. */
     focus?: FocusStore;
     history?: FocusHistory;
@@ -50,6 +53,8 @@
     onOpenTask,
     onOpenEvent,
     onNewEvent,
+    onNewTask,
+    onShowEvents,
     focus = focusStore,
     history = new FocusHistory({ onError: (error) => focus.report(error) }),
   }: Props = $props();
@@ -123,6 +128,9 @@
       task.id,
       end - timeToMinutes(task.dueTime ?? "00:00"),
     );
+
+  const toggleTask = (task: Task) =>
+    void store.setCompleted(task.id, !task.isCompleted);
 
   const tagOf = (item: Pick<Task, "tagIds">) => tagsStore.tagOf(item);
   const moreTags = (task: Task) =>
@@ -204,16 +212,33 @@
       <button
         type="button"
         class="btn small"
+        aria-label={t.calendar.dailyNote}
+        title={t.calendar.dailyNote}
         onclick={() => void showDailyNote(view.anchor)}
       >
-        {t.calendar.dailyNote}
+        {t.calendar.dailyNoteShort}
+      </button>
+      <button
+        type="button"
+        class="btn small"
+        title={t.calendar.eventListHint}
+        onclick={onShowEvents}
+      >
+        {t.calendar.eventList}
+      </button>
+      <button
+        type="button"
+        class="btn small"
+        onclick={() => onNewEvent(view.anchor, null)}
+      >
+        {t.events.newEvent}
       </button>
       <button
         type="button"
         class="btn small primary"
-        onclick={() => onNewEvent(view.anchor, null)}
+        onclick={() => onNewTask(view.anchor)}
       >
-        {t.events.newEvent}
+        {t.newTask.button}
       </button>
     </div>
   </header>
@@ -229,7 +254,9 @@
         focusSeconds={focused.seconds}
         label={t.calendar.monthGrid}
         onShowDay={(date) => view.showDay(date)}
+        {onNewTask}
         {onOpenTask}
+        onToggleTask={toggleTask}
         {onOpenEvent}
         {tagOf}
         {moreTags}
@@ -244,8 +271,10 @@
         eventsByDate={eventStore.byDate}
         focusByDate={focused.slots}
         label={t.calendar.weekGrid}
+        onShowDay={(date) => view.showDay(date)}
         onCreate={create}
         {onOpenTask}
+        onToggleTask={toggleTask}
         {onOpenEvent}
         onMoveEvent={moveEvent}
         onResizeEvent={resizeEvent}
@@ -266,6 +295,7 @@
         label={t.calendar.dayGrid}
         onCreate={create}
         {onOpenTask}
+        onToggleTask={toggleTask}
         {onOpenEvent}
         onMoveEvent={moveEvent}
         onResizeEvent={resizeEvent}
@@ -302,7 +332,7 @@
     flex: 0 1 auto;
     min-width: 0;
     flex-wrap: wrap;
-    justify-content: flex-end;
+    justify-content: flex-start;
     padding-top: 0;
   }
 

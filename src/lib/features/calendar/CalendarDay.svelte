@@ -20,6 +20,7 @@
       capture?: Capture,
     ) => Promise<boolean>;
     onOpenTask: (task: Task) => void;
+    onToggleTask?: (task: Task) => void;
     onOpenEvent?: (eventId: string) => void;
     onMoveEvent?: (
       occurrence: EventOccurrence,

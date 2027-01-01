@@ -79,6 +79,15 @@ describe("findShortcut", () => {
 });
 
 describe("focusContextOf", () => {
+  it("moves the blocks of the calendar with Alt and the arrows", () => {
+    const press = (key: string, shiftKey = false) =>
+      new KeyboardEvent("keydown", { key, altKey: true, shiftKey });
+    expect(findShortcut(press("ArrowUp"), "block")).toBe("blockEarlier");
+    expect(findShortcut(press("ArrowRight"), "block")).toBe("blockNextDay");
+    expect(findShortcut(press("ArrowDown", true), "block")).toBe("blockLonger");
+    expect(findShortcut(press("ArrowUp"), "list")).toBeNull();
+  });
+
   it("recognises title inputs, rows, the page and other controls", () => {
     const title = document.createElement("input");
     title.setAttribute("data-title-input", "");

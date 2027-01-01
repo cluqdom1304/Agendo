@@ -43,7 +43,10 @@
       viewStore.section === "upcoming" ||
       viewStore.section === "calendar",
   );
-  const inboxShown = $derived(inbox.open && inboxSection);
+  const inboxShown = $derived(
+    inboxSection &&
+      (viewStore.section === "calendar" ? inbox.openInCalendar : inbox.open),
+  );
 
   // The tag filter only hides tasks: in the notes there is nothing to warn about.
   const filterShown = $derived(tagsStore.filtered && viewStore.inAgenda);
@@ -252,7 +255,7 @@
           : t.newTask.button}
     inboxAvailable={inbox.available && inboxSection}
     inboxOpen={inboxShown}
-    onToggleInbox={() => inbox.toggle()}
+    onToggleInbox={() => inbox.toggle(viewStore.section === "calendar")}
     focusLabel={focusStore.current ? focusStore.label : null}
     focusTitle={focusStore.current
       ? (tasksStore.find(focusStore.current.taskId)?.title ?? "")
@@ -335,6 +338,7 @@
                 view={viewStore}
                 onOpenEvent={(eventId) => dialogs.openEvent(eventId)}
                 onNewEvent={() => dialogs.openNewEvent()}
+                onShowCalendar={() => viewStore.setSection("calendar")}
               />
             {/if}
           </ViewPanel>
@@ -375,6 +379,8 @@
                 onOpenEvent={(eventId: string) => dialogs.openEvent(eventId)}
                 onNewEvent={(date: string, time: string | null) =>
                   dialogs.openNewEvent(date, time)}
+                onNewTask={(date: string) => dialogs.openNewTask(date)}
+                onShowEvents={() => viewStore.setSection("events")}
               />
             {:catch}
               <EmptyState variant="error" title={t.calendar.loadFailed} />

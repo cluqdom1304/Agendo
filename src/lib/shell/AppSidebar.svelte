@@ -54,11 +54,6 @@
       icon: "M3.5 3h9a1 1 0 011 1v8.5a1 1 0 01-1 1h-9a1 1 0 01-1-1V4a1 1 0 011-1zM2.5 6.5h11M5.5 1.5V4M10.5 1.5V4",
     },
     {
-      value: "events",
-      label: t.sidebar.events,
-      icon: "M3.5 3h9a1 1 0 011 1v8.5a1 1 0 01-1 1h-9a1 1 0 01-1-1V4a1 1 0 011-1zM2.5 6.5h11M5.5 9.5h2v2h-2z",
-    },
-    {
       value: "habits",
       label: t.sidebar.habits,
       icon: "M2.5 8.5l3 3 5-6M10 11.5h3.5",
@@ -74,6 +69,9 @@
       icon: "M3 4h10M3 8h10M3 12h6",
     },
   ];
+
+  /** The list of events is reached from the calendar and belongs to it (B-11). */
+  const shown = $derived(section === "events" ? "calendar" : section);
 
   let Folders = $state<
     typeof import("../features/notes/SidebarFolders.svelte").default | null
@@ -139,8 +137,8 @@
         <button
           type="button"
           class="item"
-          class:active={section === item.value}
-          aria-current={section === item.value ? "page" : undefined}
+          class:active={shown === item.value}
+          aria-current={shown === item.value ? "page" : undefined}
           onclick={() => onSection(item.value)}
         >
           <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">

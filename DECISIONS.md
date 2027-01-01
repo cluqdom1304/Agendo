@@ -729,3 +729,17 @@ Estas decisiones **no** pueden tomarse por el agente. Se siguen en `BLOCKERS.md`
 - **Contexto:** con el trackpad, toda la interfaz se desplazaba y dejaba un hueco transparente. El documento no tiene nada que desplazar, así que la causa probable es el rebote elástico de WebView2; no se ha podido reproducir con gestos simulados. Además, cada sección tenía su ancho, su margen y su altura de título.
 - **Decisión:** `html` y `body` con `overflow: hidden` y `overscroll-behavior: none`; `.app-root` y `.page` con `overflow: clip`; los paneles verticales, con `overscroll-behavior: contain`. `ViewPanel.svelte` es el contenedor de todas las secciones y `scrollMemory.ts` recuerda la posición de cada una mientras la aplicación está abierta. Ancho común `--view-width` (760 px). Escala de letra ampliada (`--text-heading`, `--text-headline`, `--text-callout`, `--text-micro`) y capas con nombre (`--z-*`). Los diálogos con formulario usan el pie fijo `.dialog-actions`.
 - **Alternativas descartadas:** `overscroll-behavior` en todos los elementos (bloquearía la rueda sobre cajas con `overflow` que no se desplazan); desactivar el rebote con argumentos de WebView2 (habría que repetir los que pone wry).
+
+## D-111 — Calendario: tarea y evento se distinguen por la forma
+- **Estado:** ACCEPTED (petición del usuario) · **Fecha:** 2027-01-01 · **Validación:** `[A]` tests del calendario y uso con ratón y teclado simulados en la aplicación de desarrollo; `[H]` UI-04, UI-07..09
+- **Contexto:** la franja de color a la izquierda no gustaba y los títulos no se leían.
+- **Decisión:** un solo componente, `CalendarItem.svelte`, para Mes, Semana, Día y «Todo el día». La tarea es una tarjeta con contorno neutro y el círculo que la completa; el evento, un bloque relleno de su color. El título va primero y ocupa las líneas enteras que quepan; hora y etiqueta salen si hay sitio y siempre en la descripción emergente y en el nombre accesible. Una hora mide 60 px (antes 48).
+- **Solapes:** los bloques tienen al menos unos 46 px; los que no caben se juntan en un botón «+N» que abre el día. Sustituye el escalonado de UI-6.
+- **Teclado:** con una tarea o evento enfocado, `Alt+↑/↓` lo mueve 15 min, `Alt+←/→` lo cambia de día dentro de lo visible y `Alt+Mayús+↑/↓` cambia su duración. Amplía la tabla de SPEC §9.
+- **Panel «Sin fecha»:** en el calendario empieza plegado por debajo de 1360 px, para dar sitio a los días; su botón lo abre.
+- **Alternativas descartadas:** desplazamiento horizontal de la semana (incómodo con ratón); mostrar todos los solapes en tiras (ilegibles).
+
+## D-112 — «Sin fecha», formulario corto y Eventos dentro de Calendario
+- **Estado:** ACCEPTED (B-09, B-10 y B-11, opción 1) · **Fecha:** 2027-01-01 · **Validación:** `[A]` tests; `[H]` UI-10
+- **Decisión:** las tareas sin día se llaman «Sin fecha» en la lista, el filtro, el panel y el detalle; «Bandeja de entrada» queda solo para Notas. «Nueva tarea» muestra título, etiqueta, fecha y hora; prioridad, descripción, repetición y avisos van en «Más opciones», abierto si ya hay algo en esos campos o hay que corregirlo. Eventos sale de la barra lateral y se abre desde Calendario y la paleta; la sección y los datos siguen igual.
+- **Alternativas descartadas:** quitar la vista Eventos (es la única lista de los próximos 90 días).

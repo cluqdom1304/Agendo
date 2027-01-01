@@ -2,7 +2,7 @@
 
 **Tu agenda y tus apuntes en un solo sitio, rápida, bonita y 100 % tuya.**
 
-Agenda y editor de notas de escritorio para Windows 11. Combina la estructura de un editor plano (secciones «POR HACER» y «AGENDA», con hoy primero) con checkboxes, etiquetas por asignatura, vistas de calendario, recordatorios nativos y una estética inspirada en Apple HIG.
+Agenda y editor de notas de escritorio para Windows 11. Combina la estructura de un editor plano (secciones «SIN FECHA» y «AGENDA», con hoy primero) con checkboxes, etiquetas por asignatura, vistas de calendario, recordatorios nativos y una estética inspirada en Apple HIG.
 
 **Principios:** 100 % local, sin cuentas, sin telemetría, sin red, ligera y con recordatorios que no se pierden.
 
@@ -23,7 +23,7 @@ Descarga el instalador (`.exe`) de la [última versión](https://github.com/cluq
 | ![Calendario semanal](site/img/calendario.png) | ![Editor de notas en tema oscuro](site/img/notas.png) |
 
 - **Tareas y notas:** crea, edita, completa y elimina (papelera de 30 días y deshacer de 5 s).
-- **POR HACER y AGENDA:** tareas sin fecha con orden manual y bloques por día con hora opcional.
+- **SIN FECHA y AGENDA:** tareas sin fecha con orden manual y bloques por día con hora opcional.
 - **Etiquetas:** una por asignatura, con color, contador de pendientes y filtro en la barra lateral.
 - **Notas:** editor con negrita, cursiva, código, resaltado, títulos, listas, casillas, tablas, citas, bloques de código e imágenes; carpetas de hasta 5 niveles, etiquetas, notas fijadas, plantillas, historial de versiones, enlaces entre notas con enlaces entrantes, nota diaria y recordatorios.
 - **Prioridades, subtareas y captura en lenguaje natural:** prioridad en cuatro niveles, progreso de checklist en cada fila y «mañana a las 10 reunión #trabajo !alta» se convierte en tarea.

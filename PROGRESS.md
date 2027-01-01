@@ -750,8 +750,9 @@ Solo diseño: sin cambios de datos, IPC ni Rust. Objetivo: acercar toda la inter
   - Más simple: «Nueva tarea» en Hoy, Próximas y Tareas; sin controles de etiquetas ni «Notas fijadas» cuando no hay; «Sin racha todavía»; iconos de la paleta.
   - Medido en la compilación de desarrollo con esos datos: cambiar de sección, 9–37 ms (Tareas, 83–94 ms); desplazamiento, p95 de 17 ms por fotograma.
 - Conocido: si falla todo a la vez, salen hasta tres avisos iguales.
-- Propuestas de producto pendientes de decidir: B-09, B-10 y B-11.
-- Pendiente `[H]`: UI-01..06.
+- [x] UI-7: rediseño del calendario (D-111): sin franjas de color, títulos legibles, tareas que se completan desde el calendario, «+N» en los solapes, días de la semana que abren el día, «+» en cada día del mes, «Nueva tarea» en la cabecera y teclado para mover y alargar.
+- [x] UI-8: «Sin fecha» como único nombre, «Más opciones» en el formulario de tarea y Eventos dentro de Calendario (D-112; resuelve B-09, B-10 y B-11).
+- Pendiente `[H]`: UI-01..10.
 
 ## Versión 3.2.0 (2026-12-21, publicada)
 - [x] A3.2-1: auditoría de interfaz, backend y repositorio con la aplicación real; hallazgos, plan de GitHub Pages y estudio de migración a Rust en `docs/AUDITORIA-3.2.md`.
