@@ -551,7 +551,7 @@ Orden sugerido; las secciones «Auditoría A2–A4», «A6–A12», «A8» y «A
 - [ ] V3.0.1-02 `[H]`: con una tarea con fecha y hora y un aviso, pulsar «+10 min» mientras el aviso está en pantalla: la hora de la tarea pasa a +10 min, vuelve a sonar entonces y el aviso aparece en su detalle. Si el botón no hace nada, mirar `agendo.log` (¿aparece «acción … recibida»?) y anotar si el aviso seguía en pantalla.
 
 ## Sin publicar — Scroll y consistencia (D-110)
-- [ ] UI-01 `[H]`: con el trackpad, seguir desplazando al llegar al final y al principio en todas las secciones, la barra lateral, las notas y los diálogos: la ventana no se mueve ni deja hueco transparente.
+- [x] UI-01 `[H]` (confirmado por el usuario el 2027-01-01): con el trackpad, seguir desplazando al llegar al final y al principio en todas las secciones, la barra lateral, las notas y los diálogos: la ventana no se mueve ni deja hueco transparente.
 - [ ] UI-02 `[H]`: bajar en una sección, ir a otra y volver: sigue donde estaba.
 - [ ] UI-03 `[H]`: abrir «Nuevo evento» y el detalle de una tarea con la ventana pequeña: los botones del pie y la ✕ se ven siempre.
 - [ ] UI-04 `[H]`: en Semana, con tres o más tareas a la misma hora, las que no caben se juntan en «+N», que abre el día con todas.
@@ -561,3 +561,5 @@ Orden sugerido; las secciones «Auditoría A2–A4», «A6–A12», «A8» y «A
 - [ ] UI-08 `[H]`: con Tab hasta una tarea del calendario, moverla con Alt y las flechas y cambiar su duración con Alt+Mayús+↑/↓; el foco la sigue.
 - [ ] UI-09 `[H]`: tareas y eventos se distinguen a simple vista en los temas claro y oscuro, al 100 %, 125 % y 150 %.
 - [ ] UI-10 `[H]`: en «Nueva tarea», «Más opciones» abre y cierra sin perder lo escrito; Eventos se abre desde Calendario.
+- [ ] UI-11 `[H]`: Ajustes: recorrer las seis secciones con ratón y solo con teclado (flechas entre secciones, Tab dentro); nada se corta con la ventana mínima ni al 150 %.
+- [ ] UI-12 `[H]`: Ajustes: cambiar tema y transparencia se ve al momento; guardar y recuperar una copia muestra el resultado abajo.

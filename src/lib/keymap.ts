@@ -31,7 +31,7 @@ export type ShortcutId =
  * of the calendar, or elsewhere. */
 export type FocusContext = "title" | "list" | "block" | "other";
 
-interface Binding {
+export interface Binding {
   id: ShortcutId;
   /** `KeyboardEvent.key`, compared case-insensitively. */
   key: string;
@@ -104,6 +104,27 @@ export const BINDINGS: readonly Binding[] = [
     scope: "block",
   },
 ];
+
+const KEY_NAMES: Record<string, string> = {
+  " ": "Espacio",
+  Enter: "Intro",
+  Escape: "Esc",
+  Delete: "Supr",
+  ArrowUp: "↑",
+  ArrowDown: "↓",
+  ArrowLeft: "←",
+  ArrowRight: "→",
+};
+
+/** The keys of a shortcut as they are written on the keyboard, to show them. */
+export function keysOf(binding: Binding): string[] {
+  return [
+    ...(binding.ctrl ? ["Ctrl"] : []),
+    ...(binding.alt ? ["Alt"] : []),
+    ...(binding.shift ? ["Mayús"] : []),
+    KEY_NAMES[binding.key] ?? binding.key.toUpperCase(),
+  ];
+}
 
 export const ROW_ATTRIBUTE = "data-task-row";
 export const TITLE_ATTRIBUTE = "data-title-input";

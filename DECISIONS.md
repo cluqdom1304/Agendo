@@ -743,3 +743,9 @@ Estas decisiones **no** pueden tomarse por el agente. Se siguen en `BLOCKERS.md`
 - **Estado:** ACCEPTED (B-09, B-10 y B-11, opción 1) · **Fecha:** 2027-01-01 · **Validación:** `[A]` tests; `[H]` UI-10
 - **Decisión:** las tareas sin día se llaman «Sin fecha» en la lista, el filtro, el panel y el detalle; «Bandeja de entrada» queda solo para Notas. «Nueva tarea» muestra título, etiqueta, fecha y hora; prioridad, descripción, repetición y avisos van en «Más opciones», abierto si ya hay algo en esos campos o hay que corregirlo. Eventos sale de la barra lateral y se abre desde Calendario y la paleta; la sección y los datos siguen igual.
 - **Alternativas descartadas:** quitar la vista Eventos (es la única lista de los próximos 90 días).
+
+## D-113 — Ajustes por secciones
+- **Estado:** ACCEPTED (petición del usuario) · **Fecha:** 2027-01-01 · **Validación:** `[A]` tests de `SettingsDialog` y revisión en la aplicación de desarrollo; `[H]` UI-11, UI-12
+- **Contexto:** todos los ajustes estaban en una sola columna larga, con botones sueltos y textos largos.
+- **Decisión:** diálogo de tamaño fijo (`Modal` con `paned`) con las secciones a la izquierda como pestañas verticales y una a la vista. Cada ajuste es una fila (`SettingRow.svelte`): nombre, una línea de explicación y su control. El resultado de una copia, importación o exportación sale siempre abajo. Los cambios se guardan al momento, como antes. Los atajos se leen de `keymap.ts`, que sigue siendo la única tabla. No cambian las claves de configuración ni sus valores por defecto.
+- **Alternativas descartadas:** buscador de ajustes (hay una docena); página completa en lugar de diálogo (se perdería la vista en la que se estaba).

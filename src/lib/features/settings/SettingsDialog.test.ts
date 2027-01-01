@@ -96,6 +96,9 @@ function mount(
   };
 }
 
+const go = (section: string) =>
+  fireEvent.click(screen.getByRole("tab", { name: section }));
+
 describe("SettingsDialog", () => {
   it("is a labelled modal dialog with focus inside", () => {
     mount();
@@ -113,13 +116,52 @@ describe("SettingsDialog", () => {
     expect(onClose).toHaveBeenCalledTimes(2);
   });
 
+  it("changes section with the arrows, moving the focus with it", async () => {
+    mount();
+    const general = screen.getByRole("tab", { name: "General" });
+    expect(document.activeElement).toBe(general);
+    await fireEvent.keyDown(general, { key: "ArrowDown" });
+    const appearance = screen.getByRole("tab", { name: "Apariencia" });
+    await waitFor(() => expect(document.activeElement).toBe(appearance));
+    expect(screen.getByRole("tabpanel", { name: "Apariencia" })).toBeTruthy();
+    await fireEvent.keyDown(appearance, { key: "End" });
+    expect(screen.getByRole("tabpanel", { name: "Acerca de" })).toBeTruthy();
+  });
+
+  it("lists the keyboard shortcuts with their keys", async () => {
+    mount();
+    await go("Atajos de teclado");
+    const row = screen.getByText("Nueva tarea para hoy").parentElement;
+    expect(
+      [...(row?.querySelectorAll("kbd") ?? [])].map((key) => key.textContent),
+    ).toEqual(["Ctrl", "Mayús", "N"]);
+  });
+
+  it("warns when the automatic copies are off", async () => {
+    const { store } = mount();
+    store.autoBackup = "off";
+    await go("Copias de seguridad");
+    expect(
+      screen.getByText(/Las copias automáticas están desactivadas/),
+    ).toBeTruthy();
+  });
+
+  it("clears the last message when changing section", async () => {
+    const { store } = mount();
+    store.notice = { kind: "error", text: "Algo falló." };
+    expect(await screen.findByRole("alert")).toBeTruthy();
+    await go("Apariencia");
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
   it("keeps Tab inside the dialog", async () => {
     mount();
     const dialog = screen.getByRole("dialog");
     const items = dialog.querySelectorAll<HTMLElement>(
       "button:not([disabled]), input:not([disabled])",
     );
-    const last = items[items.length - 1];
+    const reachable = [...items].filter((item) => item.tabIndex >= 0);
+    const last = reachable[reachable.length - 1];
     last.focus();
     await fireEvent.keyDown(dialog, { key: "Tab" });
     expect(document.activeElement).toBe(items[0]);
@@ -129,6 +171,7 @@ describe("SettingsDialog", () => {
 
   it("changes the theme and the window effect", async () => {
     const { api } = mount();
+    await go("Apariencia");
     await fireEvent.click(screen.getByRole("radio", { name: "Oscuro" }));
     await fireEvent.click(screen.getByRole("radio", { name: "Acrílico" }));
     await waitFor(() => {
@@ -139,7 +182,9 @@ describe("SettingsDialog", () => {
 
   it("shows start with Windows as off by default and turns it on", async () => {
     const { api } = mount();
-    const toggle = screen.getByRole("switch", { name: /Iniciar con Windows/ });
+    const toggle = screen.getByRole("switch", {
+      name: /Abrir al iniciar Windows/,
+    });
     expect((toggle as HTMLInputElement).checked).toBe(false);
     await fireEvent.click(toggle);
     await waitFor(() => expect(api.autostartSet).toHaveBeenCalledWith(true));
@@ -147,7 +192,9 @@ describe("SettingsDialog", () => {
 
   it("stays open after closing the window unless it is turned off (D-105)", async () => {
     const { api } = mount();
-    const toggle = screen.getByRole("switch", { name: /Seguir abierto/ });
+    const toggle = screen.getByRole("switch", {
+      name: /Seguir en segundo plano/,
+    });
     expect((toggle as HTMLInputElement).checked).toBe(true);
     await fireEvent.click(toggle);
     await waitFor(() =>
@@ -157,24 +204,25 @@ describe("SettingsDialog", () => {
 
   it("schedules automatic copies and shows when the last one was made (F17-09)", async () => {
     const { api } = mount();
-    const mode = screen.getByRole("combobox", { name: /Copia automática/ });
+    await go("Copias de seguridad");
+    const mode = screen.getByRole("combobox", { name: "Frecuencia" });
     expect((mode as HTMLSelectElement).value).toBe("weekly");
     await fireEvent.change(mode, { target: { value: "off" } });
     await waitFor(() =>
-      expect(screen.queryByText(/Copias que se conservan/)).toBeNull(),
+      expect(screen.queryByText(/Copias que se guardan/)).toBeNull(),
     );
 
     await fireEvent.change(mode, { target: { value: "daily" } });
     await waitFor(() =>
       expect(api.settingsSet).toHaveBeenCalledWith("auto_backup", "daily"),
     );
-    expect(screen.getByText(/Copias que se conservan/)).toBeTruthy();
+    expect(screen.getByText(/Copias que se guardan/)).toBeTruthy();
     expect(
-      screen.getByText("Todavía no se ha hecho ninguna copia automática."),
+      screen.getByText("Todavía no hay ninguna copia automática."),
     ).toBeTruthy();
 
     await fireEvent.change(
-      screen.getByRole("combobox", { name: /Copias que se conservan/ }),
+      screen.getByRole("combobox", { name: /Copias que se guardan/ }),
       { target: { value: "14" } },
     );
     await waitFor(() =>
@@ -184,14 +232,20 @@ describe("SettingsDialog", () => {
 
   it("does nothing when the save dialog is cancelled", async () => {
     const { api, pickSavePath } = mount({ save: null });
-    await fireEvent.click(screen.getByRole("button", { name: "Crear copia…" }));
+    await go("Copias de seguridad");
+    await fireEvent.click(
+      screen.getByRole("button", { name: "Guardar copia…" }),
+    );
     await waitFor(() => expect(pickSavePath).toHaveBeenCalled());
     expect(api.backupCreate).not.toHaveBeenCalled();
   });
 
   it("passes the chosen path to backup_create, offering a dated name", async () => {
     const { api, pickSavePath } = mount({ save: "C:/copias/a.sqlite" });
-    await fireEvent.click(screen.getByRole("button", { name: "Crear copia…" }));
+    await go("Copias de seguridad");
+    await fireEvent.click(
+      screen.getByRole("button", { name: "Guardar copia…" }),
+    );
     await waitFor(() =>
       expect(api.backupCreate).toHaveBeenCalledWith("C:/copias/a.sqlite"),
     );
@@ -203,6 +257,7 @@ describe("SettingsDialog", () => {
 
   it("exports all the notes to the chosen folder in either format", async () => {
     const { api } = mount({ folder: "C:/salida" });
+    await go("Importar y exportar");
     await fireEvent.click(
       screen.getByRole("button", { name: "Exportar notas a Markdown…" }),
     );
@@ -229,6 +284,7 @@ describe("SettingsDialog", () => {
 
   it("does nothing for the JSON export when the dialog is cancelled", async () => {
     const cancelled = mount({ save: null });
+    await go("Importar y exportar");
     await fireEvent.click(
       screen.getByRole("button", { name: "Exportar todo a JSON…" }),
     );
@@ -245,6 +301,7 @@ describe("SettingsDialog", () => {
       folder: "C:/notas",
       enex: ["C:/a.enex", "C:/b.enex"],
     });
+    await go("Importar y exportar");
     await fireEvent.click(
       screen.getByRole("button", {
         name: "Importar carpeta de Markdown o texto…",
@@ -268,6 +325,7 @@ describe("SettingsDialog", () => {
 
   it("does not reload the views when an import fails", async () => {
     const { api, onRestored } = mount({ enex: ["C:/mal.enex"] });
+    await go("Importar y exportar");
     api.importEnex.mockRejectedValue("VALIDATION: no es un .enex");
     await fireEvent.click(
       screen.getByRole("button", { name: "Importar desde Evernote…" }),
@@ -282,13 +340,12 @@ describe("SettingsDialog", () => {
     const { api, pickOpenPath, onRestored } = mount({
       open: "C:/copias/a.sqlite",
     });
-    await fireEvent.click(
-      screen.getByRole("button", { name: "Restaurar copia…" }),
-    );
+    await go("Copias de seguridad");
+    await fireEvent.click(screen.getByRole("button", { name: "Recuperar…" }));
     expect(pickOpenPath).not.toHaveBeenCalled();
-    expect(screen.getByRole("group").textContent).toContain(
-      "sustituye todos los datos actuales",
-    );
+    expect(
+      screen.getByRole("group", { name: "Recuperar una copia" }).textContent,
+    ).toContain("se sustituirá por lo que haya en la copia");
 
     await fireEvent.click(
       screen.getByRole("button", { name: "Elegir archivo…" }),
@@ -301,12 +358,11 @@ describe("SettingsDialog", () => {
 
   it("shows why a restore was rejected and does not reload the views", async () => {
     const { api, onRestored } = mount({ open: "C:/mala.sqlite" });
+    await go("Copias de seguridad");
     api.backupRestore.mockRejectedValue(
       "VALIDATION: el archivo no es una copia válida: está dañado",
     );
-    await fireEvent.click(
-      screen.getByRole("button", { name: "Restaurar copia…" }),
-    );
+    await fireEvent.click(screen.getByRole("button", { name: "Recuperar…" }));
     await fireEvent.click(
       screen.getByRole("button", { name: "Elegir archivo…" }),
     );
@@ -318,16 +374,18 @@ describe("SettingsDialog", () => {
 });
 
 describe("application info", () => {
-  it("shows the version and the public figures when the button is pressed", async () => {
+  it("shows the version at once and the technical details on demand", async () => {
     const loadInfo = vi.fn(async () => info);
     mount({ loadInfo });
-    expect(screen.queryByText("2.0.2")).toBeNull();
-    await fireEvent.click(
-      screen.getByRole("button", { name: "Información de la aplicación" }),
-    );
+    expect(loadInfo).not.toHaveBeenCalled();
+    await go("Acerca de");
     expect(await screen.findByText("2.0.2")).toBeTruthy();
     expect(screen.getByText("2 KB")).toBeTruthy();
     expect(screen.getByText("C:/Datos/agendo")).toBeTruthy();
+    expect(screen.queryByText("No disponible")).toBeNull();
+    await fireEvent.click(
+      screen.getByRole("button", { name: "Ver detalles técnicos" }),
+    );
     expect(screen.getByText("No disponible")).toBeTruthy();
     expect(loadInfo).toHaveBeenCalledTimes(1);
   });
@@ -338,9 +396,7 @@ describe("application info", () => {
         throw new Error("IO: sin acceso");
       },
     });
-    await fireEvent.click(
-      screen.getByRole("button", { name: "Información de la aplicación" }),
-    );
+    await go("Acerca de");
     expect((await screen.findByRole("alert")).textContent).toContain(
       "No se pudo leer",
     );

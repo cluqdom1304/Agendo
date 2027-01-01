@@ -19,19 +19,35 @@
       options.findIndex((option) => option.value === value),
     ),
   );
+
+  // The keys of a group of options: Tab reaches the chosen one and the arrows change it.
+  function onkeydown(event: KeyboardEvent & { currentTarget: HTMLElement }) {
+    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[
+      event.key
+    ];
+    if (step === undefined) return;
+    event.preventDefault();
+    const next = (index + step + options.length) % options.length;
+    const buttons = event.currentTarget.querySelectorAll("button");
+    onChange(options[next].value);
+    buttons[next]?.focus();
+  }
 </script>
 
 <div
   class="segmented"
   role="radiogroup"
+  tabindex="-1"
+  {onkeydown}
   aria-label={label}
   style:--count={options.length}
   style:--index={index}
 >
-  {#each options as option (option.value)}
+  {#each options as option, at (option.value)}
     <button
       type="button"
       role="radio"
+      tabindex={at === index ? 0 : -1}
       aria-checked={option.value === value}
       class:active={option.value === value}
       onclick={() => onChange(option.value)}

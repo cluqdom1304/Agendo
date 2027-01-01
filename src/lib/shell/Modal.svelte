@@ -9,6 +9,8 @@
     wide?: boolean;
     /** Docked to the right edge as a card, the way the reference shows a task (F26.1). */
     side?: boolean;
+    /** Of a fixed size and with no padding: the content lays out its own panes. */
+    paned?: boolean;
     children: Snippet;
   }
 
@@ -18,6 +20,7 @@
     onClose,
     wide = false,
     side = false,
+    paned = false,
     children,
   }: Props = $props();
 
@@ -29,14 +32,18 @@
   const FOCUSABLE =
     'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
+  /** What Tab really stops at: the other tabs or options of a group are out of its way. */
+  const stops = () =>
+    [...(dialog?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? [])].filter(
+      (element) => element.tabIndex >= 0,
+    );
+
   onMount(() => {
     const opener = document.activeElement;
     // The field that wants the focus, else the first control that is not the close button.
     const target =
       dialog?.querySelector<HTMLElement>("[data-autofocus]") ??
-      [...(dialog?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? [])].find(
-        (element) => !element.classList.contains("close"),
-      );
+      stops().find((element) => !element.classList.contains("close"));
     (target ?? dialog)?.focus();
     return () => {
       if (opener instanceof HTMLElement) opener.focus();
@@ -52,7 +59,7 @@
       return;
     }
     if (event.key !== "Tab" || !dialog) return;
-    const items = [...dialog.querySelectorAll<HTMLElement>(FOCUSABLE)];
+    const items = stops();
     if (items.length === 0) {
       event.preventDefault();
       return;
@@ -73,6 +80,7 @@
 <div
   class="backdrop"
   class:side
+  class:paned
   onmousedown={(event) =>
     (pressedBackdrop = event.target === event.currentTarget)}
   onclick={() => {
@@ -84,6 +92,7 @@
     class="dialog ui-form"
     class:wide
     class:side
+    class:paned
     role="dialog"
     aria-modal="true"
     aria-label={label}
@@ -143,6 +152,28 @@
 
   .dialog.wide {
     width: min(760px, calc(100vw - 2 * var(--space-6)));
+  }
+
+  /* Clear of the top bar: in a small window its buttons would sit on the corner of the dialog. */
+  .backdrop.paned {
+    align-items: center;
+    padding: var(--top-bar-height) 0 var(--panel-gap);
+  }
+
+  /* The same size in every section, so nothing jumps when changing from one to another. */
+  .dialog.paned {
+    width: min(840px, calc(100vw - 2 * var(--space-4)));
+    height: min(620px, 100%);
+    max-height: none;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .dialog.paned .close {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    margin: 0;
   }
 
   /* The side card sits over the content, under the top bar, with the same gap as the panels. */

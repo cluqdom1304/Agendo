@@ -33,6 +33,9 @@ describe("notas", () => {
   it("muestra la sección de exportar e importar en los ajustes", async () => {
     await $('button[aria-label="Ajustes"]').click();
     await $('[role="dialog"]').waitForDisplayed();
+    await $(
+      '//button[@role="tab" and normalize-space()="Importar y exportar"]',
+    ).click();
     for (const label of [
       "Exportar notas a Markdown…",
       "Exportar notas a HTML…",
@@ -40,7 +43,7 @@ describe("notas", () => {
       "Importar carpeta de Markdown o texto…",
       "Importar desde Evernote…",
     ]) {
-      expect(await $(`button=${label}`).isDisplayed()).toBe(true);
+      expect(await $(`button[aria-label="${label}"]`).isDisplayed()).toBe(true);
     }
     await browser.keys("Escape");
   });

@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { onMount } from "svelte";
+
   import { t } from "../../i18n";
   import type { AppInfo } from "../../types";
 
@@ -8,20 +10,17 @@
 
   let { loadInfo }: Props = $props();
 
-  let infoOpen = $state(false);
   let info = $state.raw<AppInfo | null>(null);
-  let infoFailed = $state(false);
+  let failed = $state(false);
+  let technicalOpen = $state(false);
 
-  async function toggleInfo() {
-    infoOpen = !infoOpen;
-    if (!infoOpen || info) return;
-    infoFailed = false;
+  onMount(async () => {
     try {
       info = await loadInfo();
     } catch {
-      infoFailed = true;
+      failed = true;
     }
-  }
+  });
 
   function formatBytes(bytes: number): string {
     if (bytes < 1024) return `${bytes} B`;
@@ -35,110 +34,146 @@
     return `${value.toLocaleString("es-ES", { maximumFractionDigits: 1 })} ${units[unit]}`;
   }
 
-  const infoRows = $derived.by(() => {
-    if (!info) return [];
-    const l = t.settings.aboutRows;
-    return [
-      [l.version, info.version],
-      [l.build, t.settings.aboutBuild[info.build]],
-      [l.os, `${info.os} (${info.arch})`],
-      [l.webview, info.webviewVersion ?? t.settings.aboutUnknown],
-      [l.tauri, info.tauriVersion],
-      [l.sqlite, info.sqliteVersion],
-      [l.schema, String(info.schemaVersion)],
-      [l.dataDir, info.dataDir],
-      [l.size, formatBytes(info.databaseBytes)],
-      [l.tasks, String(info.tasks)],
-      [l.notes, String(info.notes)],
-      [l.tags, String(info.tags)],
-      [l.attachments, String(info.attachments)],
-    ] as const;
-  });
+  const l = t.settings.aboutRows;
+  const contents = $derived(
+    info
+      ? [
+          [l.tasks, String(info.tasks)],
+          [l.notes, String(info.notes)],
+          [l.tags, String(info.tags)],
+          [l.attachments, String(info.attachments)],
+          [l.size, formatBytes(info.databaseBytes)],
+          [l.dataDir, info.dataDir],
+        ]
+      : [],
+  );
+  const technical = $derived(
+    info
+      ? [
+          [l.build, t.settings.aboutBuild[info.build]],
+          [l.os, `${info.os} (${info.arch})`],
+          [l.webview, info.webviewVersion ?? t.settings.aboutUnknown],
+          [l.tauri, info.tauriVersion],
+          [l.sqlite, info.sqliteVersion],
+          [l.schema, String(info.schemaVersion)],
+        ]
+      : [],
+  );
 </script>
 
-<section aria-labelledby="settings-about">
-  <h3 id="settings-about">{t.settings.about}</h3>
-  <div class="buttons">
+<section class="identity" aria-label={t.settings.about}>
+  <p class="app">
+    Agendo
+    {#if info}<span>{l.version} <b>{info.version}</b></span>{/if}
+  </p>
+  <p class="privacy">{t.settings.aboutPrivacy}</p>
+</section>
+
+{#if failed}
+  <p class="failed" role="alert">{t.settings.aboutFailed}</p>
+{:else if !info}
+  <p class="privacy" role="status">{t.settings.aboutLoading}</p>
+{:else}
+  <section aria-labelledby="settings-data">
+    <h4 id="settings-data">{t.settings.aboutData}</h4>
+    {@render list(contents)}
+  </section>
+  <section>
     <button
       type="button"
       class="btn"
-      aria-expanded={infoOpen}
-      onclick={toggleInfo}
+      aria-expanded={technicalOpen}
+      onclick={() => (technicalOpen = !technicalOpen)}
     >
-      {t.settings.aboutButton}
+      {technicalOpen ? t.settings.technicalHide : t.settings.technicalShow}
     </button>
-  </div>
-  {#if infoOpen}
-    {#if infoFailed}
-      <p class="notice error" role="alert">{t.settings.aboutFailed}</p>
-    {:else if !info}
-      <p class="hint" role="status">{t.settings.aboutLoading}</p>
-    {:else}
-      <dl class="info">
-        {#each infoRows as [label, value] (label)}
-          <dt>{label}</dt>
-          <dd>{value}</dd>
-        {/each}
-      </dl>
-      <p class="hint">{t.settings.aboutPrivacy}</p>
+    {#if technicalOpen}
+      <div class="technical">{@render list(technical)}</div>
     {/if}
-  {/if}
-</section>
+  </section>
+{/if}
+
+{#snippet list(rows: string[][])}
+  <dl class="card">
+    {#each rows as [label, value] (label)}
+      <div class="fact">
+        <dt>{label}</dt>
+        <dd>{value}</dd>
+      </div>
+    {/each}
+  </dl>
+{/snippet}
 
 <style>
-  h3 {
-    margin: 22px 0 6px;
-    padding-left: 14px;
-    color: var(--text-secondary);
-    font-size: var(--text-caption);
-    font-weight: 700;
-    letter-spacing: 0.01em;
-  }
-
-  .hint {
-    display: block;
-    margin: 0;
-    color: var(--text-secondary);
-    font-size: var(--text-caption);
-  }
-
-  .info {
+  .identity {
     display: grid;
-    grid-template-columns: max-content minmax(0, 1fr);
-    gap: 4px var(--space-4);
-    margin: 8px 0;
-    padding: 12px 14px;
+    gap: 6px;
+    padding: 14px;
     border-radius: var(--radius-card);
     background: var(--bg-card);
-    font-size: var(--text-callout);
   }
 
-  .info dt {
+  .app {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--text-heading);
+    font-weight: 700;
+  }
+
+  .app span {
     color: var(--text-secondary);
+    font-family: var(--font-ui);
+    font-size: var(--text-callout);
+    font-weight: 500;
+  }
+
+  .app b {
     font-weight: 600;
   }
 
-  .info dd {
+  .privacy {
     margin: 0;
-    font-weight: 500;
-    overflow-wrap: anywhere;
-    user-select: text;
+    color: var(--text-secondary);
+    font-size: var(--text-callout);
+    line-height: 1.45;
   }
 
-  .buttons {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-    margin-top: var(--space-2);
-  }
-
-  .notice {
-    margin: var(--space-3) 0 0;
-    color: var(--success);
+  .failed {
+    margin: 0;
+    color: var(--danger);
     font-size: var(--text-callout);
   }
 
-  .notice.error {
-    color: var(--danger);
+  dl {
+    margin: 0;
+  }
+
+  .fact {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding: 9px 14px;
+    font-size: var(--text-callout);
+  }
+
+  dt {
+    flex: none;
+    color: var(--text-secondary);
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+    text-align: right;
+    user-select: text;
+  }
+
+  .technical {
+    margin-top: var(--space-3);
   }
 </style>

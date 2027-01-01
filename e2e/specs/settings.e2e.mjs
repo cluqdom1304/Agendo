@@ -13,8 +13,9 @@ describe("ajustes", () => {
   it("cambia al tema oscuro y luego al claro", async () => {
     await $('button[aria-label="Ajustes"]').click();
     await $('[role="dialog"]').waitForDisplayed();
+    await $('//button[@role="tab" and normalize-space()="Apariencia"]').click();
 
-    await $('//button[@role="radio" and normalize-space()="Oscuro"]').click();
+    await $('input[type="radio"][aria-label="Oscuro"]').click();
     await browser.waitUntil(
       async () =>
         (await browser.execute(
@@ -22,7 +23,7 @@ describe("ajustes", () => {
         )) === "dark",
     );
 
-    await $('//button[@role="radio" and normalize-space()="Claro"]').click();
+    await $('input[type="radio"][aria-label="Claro"]').click();
     await browser.waitUntil(
       async () =>
         (await browser.execute(

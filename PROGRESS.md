@@ -752,7 +752,9 @@ Solo diseño: sin cambios de datos, IPC ni Rust. Objetivo: acercar toda la inter
 - Conocido: si falla todo a la vez, salen hasta tres avisos iguales.
 - [x] UI-7: rediseño del calendario (D-111): sin franjas de color, títulos legibles, tareas que se completan desde el calendario, «+N» en los solapes, días de la semana que abren el día, «+» en cada día del mes, «Nueva tarea» en la cabecera y teclado para mover y alargar.
 - [x] UI-8: «Sin fecha» como único nombre, «Más opciones» en el formulario de tarea y Eventos dentro de Calendario (D-112; resuelve B-09, B-10 y B-11).
-- Pendiente `[H]`: UI-01..10.
+- [x] UI-9: Ajustes en seis secciones con navegación lateral (D-113): General, Apariencia, Copias de seguridad, Importar y exportar, Atajos de teclado y Acerca de. Los controles segmentados y los diálogos se recorren bien con el teclado.
+- UI-01 confirmada por el usuario: el hueco del trackpad ya no aparece.
+- Pendiente `[H]`: UI-02..12.
 
 ## Versión 3.2.0 (2026-12-21, publicada)
 - [x] A3.2-1: auditoría de interfaz, backend y repositorio con la aplicación real; hallazgos, plan de GitHub Pages y estudio de migración a Rust en `docs/AUDITORIA-3.2.md`.

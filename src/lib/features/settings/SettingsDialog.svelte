@@ -1,25 +1,19 @@
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { onMount, tick } from "svelte";
   import { open, save } from "@tauri-apps/plugin-dialog";
   import { appInfo } from "../../api";
 
   import { toLocalIsoDate } from "../../dates";
   import { t } from "../../i18n";
   import Modal from "../../shell/Modal.svelte";
-  import SegmentedControl from "../../shell/SegmentedControl.svelte";
-  import {
-    AUTO_BACKUP_KEEP_CHOICES,
-    AUTO_BACKUP_MODES,
-    type AutoBackupMode,
-    type SettingsStore,
-  } from "../../stores/settings.svelte";
+  import type { SettingsStore } from "../../stores/settings.svelte";
+  import type { AppInfo, ExportFormat } from "../../types";
   import SettingsAbout from "./SettingsAbout.svelte";
-  import type {
-    AppInfo,
-    EffectMode,
-    ExportFormat,
-    ThemeMode,
-  } from "../../types";
+  import SettingsAppearance from "./SettingsAppearance.svelte";
+  import SettingsBackups from "./SettingsBackups.svelte";
+  import SettingsExchange from "./SettingsExchange.svelte";
+  import SettingsGeneral from "./SettingsGeneral.svelte";
+  import SettingsShortcuts from "./SettingsShortcuts.svelte";
 
   interface Props {
     store: SettingsStore;
@@ -71,50 +65,73 @@
     loadInfo = appInfo,
   }: Props = $props();
 
-  const THEME_OPTIONS: { value: ThemeMode; label: string }[] = [
-    { value: "system", label: t.settings.themeSystem },
-    { value: "light", label: t.settings.themeLight },
-    { value: "dark", label: t.settings.themeDark },
-  ];
+  const TABS = [
+    {
+      id: "general",
+      ...t.settings.tabs.general,
+      icon: "M2.5 5h6M12 5h1.5M2.5 11H4M7.5 11h6M10.2 3.3a1.7 1.7 0 110 3.4 1.7 1.7 0 010-3.4zM5.8 9.3a1.7 1.7 0 110 3.4 1.7 1.7 0 010-3.4z",
+    },
+    {
+      id: "appearance",
+      ...t.settings.tabs.appearance,
+      icon: "M8 2.2a5.8 5.8 0 100 11.6zM8 2.2a5.8 5.8 0 010 11.6",
+    },
+    {
+      id: "backups",
+      ...t.settings.tabs.backups,
+      icon: "M8 1.8l5 1.9v3.9c0 3-2.1 5.3-5 6.6-2.9-1.3-5-3.6-5-6.6V3.7zM5.8 8l1.6 1.6 2.9-3.1",
+    },
+    {
+      id: "exchange",
+      ...t.settings.tabs.exchange,
+      icon: "M5 13V3M2.5 5.5L5 3l2.5 2.5M11 3v10M8.5 10.5L11 13l2.5-2.5",
+    },
+    {
+      id: "shortcuts",
+      ...t.settings.tabs.shortcuts,
+      icon: "M2.5 4h11a1 1 0 011 1v6a1 1 0 01-1 1h-11a1 1 0 01-1-1V5a1 1 0 011-1zM4 6.7h.1M6.7 6.7h.1M9.3 6.7h.1M12 6.7h.1M5 9.5h6",
+    },
+    {
+      id: "about",
+      ...t.settings.tabs.about,
+      icon: "M8 2.2a5.8 5.8 0 110 11.6A5.8 5.8 0 018 2.2zM8 7.3v3.4M8 5.1v.1",
+    },
+  ] as const;
+  type TabId = (typeof TABS)[number]["id"];
 
-  const EFFECT_OPTIONS: { value: EffectMode; label: string }[] = [
-    { value: "mica", label: t.settings.effectMica },
-    { value: "acrylic", label: t.settings.effectAcrylic },
-    { value: "none", label: t.settings.effectNone },
-  ];
+  let current = $state<TabId>("general");
+  let tablist = $state<HTMLElement>();
+  let panel = $state<HTMLElement>();
+  const tab = $derived(TABS.find((known) => known.id === current) ?? TABS[0]);
 
-  const EFFECT_NAMES: Record<EffectMode, string> = {
-    mica: t.settings.effectMica,
-    acrylic: t.settings.effectAcrylic,
-    none: t.settings.effectNone,
-  };
+  function show(id: TabId) {
+    if (id === current) return;
+    current = id;
+    // What was said about another section would be out of place here.
+    if (!store.busy) store.notice = null;
+    if (panel) panel.scrollTop = 0;
+  }
 
-  let confirmingRestore = $state(false);
-
-  const fallbackNote = $derived(
-    store.opaque
-      ? t.settings.effectOpaqueInLight
-      : store.appliedEffect === store.effect
-        ? null
-        : t.settings.effectFallback(EFFECT_NAMES[store.appliedEffect]),
-  );
+  async function onTabKeydown(event: KeyboardEvent) {
+    const at = TABS.findIndex((known) => known.id === current);
+    const next = {
+      ArrowDown: (at + 1) % TABS.length,
+      ArrowUp: (at - 1 + TABS.length) % TABS.length,
+      Home: 0,
+      End: TABS.length - 1,
+    }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    show(TABS[next].id);
+    await tick();
+    tablist?.querySelector<HTMLElement>("[aria-selected='true']")?.focus();
+  }
 
   onMount(() => {
     void store.loadAutostart();
     void store.refreshAutoBackupLast();
     store.notice = null;
   });
-
-  const autoBackupText = $derived(
-    store.autoBackupLast
-      ? t.settings.autoBackupLast(
-          new Date(store.autoBackupLast).toLocaleString("es-ES", {
-            dateStyle: "short",
-            timeStyle: "short",
-          }),
-        )
-      : t.settings.autoBackupNever,
-  );
 
   async function createBackup() {
     const path = await pickSavePath(
@@ -145,373 +162,259 @@
     if (paths.length > 0 && (await store.importEnex(paths))) onRestored();
   }
 
-  async function restoreBackup() {
+  async function restoreBackup(): Promise<boolean> {
     const path = await pickOpenPath();
-    if (!path) return;
-    confirmingRestore = false;
+    if (!path) return false;
     if (await store.restoreBackup(path)) onRestored();
+    return true;
   }
 </script>
 
-<Modal label={t.settings.title} closeLabel={t.settings.close} {onClose}>
-  <h2>{t.settings.title}</h2>
-
-  <section aria-labelledby="settings-appearance">
-    <h3 id="settings-appearance">{t.settings.appearance}</h3>
-
-    <div class="row">
-      <span>{t.settings.theme}</span>
-      <SegmentedControl
-        label={t.settings.theme}
-        options={THEME_OPTIONS}
-        value={store.theme}
-        onChange={(theme) => void store.setTheme(theme)}
-      />
-    </div>
-
-    <div class="row">
-      <span>{t.settings.windowEffect}</span>
-      <SegmentedControl
-        label={t.settings.windowEffect}
-        options={EFFECT_OPTIONS}
-        value={store.effect}
-        onChange={(effect) => void store.setEffect(effect)}
-      />
-    </div>
-    {#if fallbackNote}
-      <p class="hint" role="status">{fallbackNote}</p>
-    {/if}
-  </section>
-
-  <section aria-labelledby="settings-reminders">
-    <h3 id="settings-reminders">{t.settings.reminders}</h3>
-    <label class="row">
-      <span>
-        {t.settings.notifyTime}
-        <small class="hint">{t.settings.notifyTimeHint}</small>
-      </span>
-      <input
-        type="time"
-        required
-        value={store.notifyTime}
-        onchange={(event) => {
-          if (event.currentTarget.value)
-            void store.setNotifyTime(event.currentTarget.value);
-        }}
-      />
-    </label>
-  </section>
-
-  <section aria-labelledby="settings-system">
-    <h3 id="settings-system">{t.settings.system}</h3>
-    <label class="row">
-      <span>
-        {t.settings.autostart}
-        <small class="hint">{t.settings.autostartHint}</small>
-      </span>
-      <input
-        type="checkbox"
-        role="switch"
-        checked={store.autostart}
-        onchange={(event) =>
-          void store.setAutostart(event.currentTarget.checked)}
-      />
-    </label>
-    <label class="row">
-      <span>
-        {t.settings.closeToTray}
-        <small class="hint">{t.settings.closeToTrayHint}</small>
-      </span>
-      <input
-        type="checkbox"
-        role="switch"
-        checked={store.closeToTray}
-        onchange={(event) =>
-          void store.setCloseToTray(event.currentTarget.checked)}
-      />
-    </label>
-  </section>
-
-  <section aria-labelledby="settings-backups">
-    <h3 id="settings-backups">{t.settings.backups}</h3>
-    <p class="hint">{t.settings.backupHint}</p>
-
-    <label class="row">
-      <span>
-        {t.settings.autoBackup}
-        <small class="hint">{t.settings.autoBackupHint}</small>
-      </span>
-      <select
-        value={store.autoBackup}
-        onchange={(event) =>
-          void store.setAutoBackup(event.currentTarget.value as AutoBackupMode)}
+<Modal label={t.settings.title} closeLabel={t.settings.close} paned {onClose}>
+  <div class="settings">
+    <div class="side">
+      <h2>{t.settings.title}</h2>
+      <div
+        bind:this={tablist}
+        class="tabs"
+        role="tablist"
+        aria-orientation="vertical"
+        aria-label={t.settings.sections}
       >
-        {#each AUTO_BACKUP_MODES as mode (mode)}
-          <option value={mode}>{t.settings.autoBackupModes[mode]}</option>
+        {#each TABS as item (item.id)}
+          <button
+            type="button"
+            role="tab"
+            id="settings-tab-{item.id}"
+            class="tab"
+            aria-selected={item.id === current}
+            aria-controls="settings-panel"
+            tabindex={item.id === current ? 0 : -1}
+            data-autofocus={item.id === current ? "" : undefined}
+            onclick={() => show(item.id)}
+            onkeydown={onTabKeydown}
+          >
+            <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+              <path
+                d={item.icon}
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.4"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+            {item.label}
+          </button>
         {/each}
-      </select>
-    </label>
-    {#if store.autoBackup !== "off"}
-      <label class="row">
-        <span>{t.settings.autoBackupKeep}</span>
-        <select
-          value={String(store.autoBackupKeep)}
-          onchange={(event) =>
-            void store.setAutoBackupKeep(Number(event.currentTarget.value))}
-        >
-          {#each AUTO_BACKUP_KEEP_CHOICES as count (count)}
-            <option value={String(count)}>{count}</option>
-          {/each}
-        </select>
-      </label>
-      <p class="hint">
-        {autoBackupText}
-      </p>
-    {/if}
-
-    <div class="buttons">
-      <button
-        type="button"
-        class="btn"
-        disabled={store.busy}
-        onclick={createBackup}
-      >
-        {t.settings.backupCreate}
-      </button>
-      <button
-        type="button"
-        class="btn"
-        disabled={store.busy}
-        aria-expanded={confirmingRestore}
-        onclick={() => (confirmingRestore = !confirmingRestore)}
-      >
-        {t.settings.backupRestore}
-      </button>
-    </div>
-
-    {#if confirmingRestore}
-      <div class="confirm" role="group" aria-label={t.settings.backupRestore}>
-        <p>{t.settings.restoreWarning}</p>
-        <div class="buttons">
-          <button
-            type="button"
-            class="btn danger"
-            disabled={store.busy}
-            onclick={restoreBackup}
-          >
-            {t.settings.restoreChoose}
-          </button>
-          <button
-            type="button"
-            class="btn"
-            onclick={() => (confirmingRestore = false)}
-          >
-            {t.settings.restoreCancel}
-          </button>
-        </div>
       </div>
-    {/if}
-  </section>
-
-  <section aria-labelledby="settings-exchange">
-    <h3 id="settings-exchange">{t.settings.exchange}</h3>
-    <p class="hint">{t.settings.exchangeHint}</p>
-
-    <div class="buttons">
-      <button
-        type="button"
-        class="btn"
-        disabled={store.busy}
-        onclick={() => exportNotes("markdown")}
-      >
-        {t.settings.exportMarkdown}
-      </button>
-      <button
-        type="button"
-        class="btn"
-        disabled={store.busy}
-        onclick={() => exportNotes("html")}
-      >
-        {t.settings.exportHtml}
-      </button>
-      <button
-        type="button"
-        class="btn"
-        disabled={store.busy}
-        onclick={exportJson}
-      >
-        {t.settings.exportJson}
-      </button>
-    </div>
-    <div class="buttons">
-      <button
-        type="button"
-        class="btn"
-        disabled={store.busy}
-        onclick={importMarkdown}
-      >
-        {t.settings.importMarkdown}
-      </button>
-      <button
-        type="button"
-        class="btn"
-        disabled={store.busy}
-        onclick={importEnex}
-      >
-        {t.settings.importEnex}
-      </button>
     </div>
 
-    {#if store.busy}
-      <p class="hint" role="status">{t.settings.working}</p>
-    {:else if store.notice}
-      <p
-        class="notice"
-        class:error={store.notice.kind === "error"}
-        role={store.notice.kind === "error" ? "alert" : "status"}
+    <div class="main">
+      <!-- Focusable so a section with nothing to press can still be scrolled with the keys. -->
+      <div
+        bind:this={panel}
+        class="panel"
+        role="tabpanel"
+        id="settings-panel"
+        aria-labelledby="settings-tab-{current}"
+        tabindex="0"
       >
-        {store.notice.text}
-      </p>
-    {/if}
-  </section>
+        <header>
+          <h3>{tab.label}</h3>
+          <p>{tab.description}</p>
+        </header>
+        {#if current === "general"}
+          <SettingsGeneral {store} />
+        {:else if current === "appearance"}
+          <SettingsAppearance {store} />
+        {:else if current === "backups"}
+          <SettingsBackups
+            {store}
+            onCreate={createBackup}
+            onRestore={restoreBackup}
+          />
+        {:else if current === "exchange"}
+          <SettingsExchange
+            busy={store.busy}
+            onExportNotes={(format) => void exportNotes(format)}
+            onExportJson={() => void exportJson()}
+            onImportMarkdown={() => void importMarkdown()}
+            onImportEnex={() => void importEnex()}
+          />
+        {:else if current === "shortcuts"}
+          <SettingsShortcuts />
+        {:else}
+          <SettingsAbout {loadInfo} />
+        {/if}
+      </div>
 
-  <SettingsAbout {loadInfo} />
+      <!-- Always in view, whatever the section has scrolled. -->
+      {#if store.busy}
+        <p class="notice" role="status">{t.settings.working}</p>
+      {:else if store.notice}
+        <p
+          class="notice"
+          class:error={store.notice.kind === "error"}
+          role={store.notice.kind === "error" ? "alert" : "status"}
+        >
+          {store.notice.text}
+        </p>
+      {/if}
+    </div>
+  </div>
 </Modal>
 
 <style>
+  .settings {
+    display: grid;
+    grid-template-columns: 212px minmax(0, 1fr);
+    height: 100%;
+    min-height: 0;
+  }
+
+  .side {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    padding: 20px 10px;
+    overflow-y: auto;
+    border-right: 1px solid var(--separator);
+    background: color-mix(in srgb, var(--text-primary) 3%, transparent);
+  }
+
   h2 {
-    margin: 0 0 var(--space-2);
-    font-family: var(--font-display);
-    font-size: var(--text-title);
-    font-weight: 700;
-    letter-spacing: -0.015em;
+    margin: 0 0 14px;
+    padding: 0 12px;
+  }
+
+  .tabs {
+    display: grid;
+    gap: 2px;
+  }
+
+  .tab {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 36px;
+    padding: 6px 12px;
+    border: 0;
+    border-radius: var(--radius-control);
+    background: none;
+    color: var(--text-secondary);
+    font: inherit;
+    font-size: var(--text-callout);
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color var(--motion-instant) linear;
+  }
+
+  .tab svg {
+    flex: none;
+  }
+
+  .tab:hover {
+    background: var(--bg-hover);
+    color: var(--text-primary);
+  }
+
+  .tab[aria-selected="true"] {
+    background: var(--bg-active);
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+
+  .tab:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+
+  .main {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  .panel {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 22px;
+    min-height: 0;
+    padding: 20px var(--space-6) var(--space-6);
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+    outline: none;
+  }
+
+  .panel:focus-visible {
+    box-shadow: inset 0 0 0 2px var(--accent);
+    border-radius: var(--radius-sheet);
+  }
+
+  .panel > :global(*) {
+    flex: none;
+  }
+
+  header {
+    padding-right: 36px;
   }
 
   h3 {
-    margin: 22px 0 6px;
-    padding-left: 14px;
+    margin: 0;
+    color: var(--text-primary);
+    font-family: var(--font-display);
+    font-size: var(--text-heading);
+    line-height: 1.25;
+  }
+
+  header p {
+    margin: 4px 0 0;
     color: var(--text-secondary);
-    font-size: var(--text-caption);
-    font-weight: 700;
-    letter-spacing: 0.01em;
-  }
-
-  /* Settings read as an inset grouped list (F26.1): rows that follow each other share one rounded
-     card, parted by a hairline that starts at the text, as in the system settings. */
-  .row {
-    position: relative;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: var(--space-4);
-    min-height: 44px;
-    padding: 8px 14px;
-    background: var(--bg-card);
-    font-size: var(--text-body);
-    font-weight: 500;
-  }
-
-  .row:first-child,
-  :not(.row) + .row {
-    border-top-left-radius: var(--radius-card);
-    border-top-right-radius: var(--radius-card);
-  }
-
-  .row:last-child,
-  .row:has(+ :not(.row)) {
-    margin-bottom: 8px;
-    border-bottom-left-radius: var(--radius-card);
-    border-bottom-right-radius: var(--radius-card);
-  }
-
-  .row + .row::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    right: 0;
-    left: 14px;
-    height: 1px;
-    background: var(--separator);
-  }
-
-  .hint {
-    display: block;
-    margin: 2px 0 0;
-    color: var(--text-secondary);
-    font-size: var(--text-caption);
-    font-weight: 400;
+    font-size: var(--text-callout);
     line-height: 1.4;
   }
 
-  /* A note under a group is indented with the rows, as a footer of the list. */
-  p.hint {
+  /* Shared by every section: a heading and a card of rows parted by a hairline. */
+  .panel :global(h4) {
     margin: 0 0 8px;
-    padding: 0 14px;
+    font-size: var(--text-callout);
+    font-weight: 600;
   }
 
-  .buttons {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-    margin-top: var(--space-2);
-  }
-
-  input[role="switch"] {
-    position: relative;
-    flex: none;
-    appearance: none;
-    width: 36px;
-    height: 22px;
-    margin: 0;
-    border-radius: var(--radius-chip);
-    background: var(--bg-control-hover);
-    box-shadow: inset 0 0 0 1px var(--border-subtle);
-    cursor: pointer;
-    transition: background-color var(--motion-base) var(--ease-out);
-  }
-
-  input[role="switch"]::before {
-    content: "";
-    position: absolute;
-    top: 2px;
-    left: 2px;
-    width: 18px;
-    height: 18px;
-    border-radius: var(--radius-chip);
-    background: #fff;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
-    transition: transform var(--motion-spring) var(--ease-spring);
-  }
-
-  input[role="switch"]:checked {
-    background: var(--success);
-    box-shadow: none;
-  }
-
-  input[role="switch"]:checked::before {
-    transform: translateX(14px);
-  }
-
-  .confirm {
-    margin-top: var(--space-3);
-    padding: var(--space-3) 14px;
+  .panel :global(.card) {
+    overflow: hidden;
     border-radius: var(--radius-card);
     background: var(--bg-card);
-    font-size: var(--text-callout);
-    animation: rise-in var(--motion-base) var(--ease-out);
   }
 
-  .confirm p {
-    margin: 0;
+  .panel :global(.card > * + *) {
+    border-top: 1px solid var(--separator);
+  }
+
+  .panel :global(.note) {
+    margin: 8px 0 0;
+    padding: 0 14px;
+    color: var(--text-secondary);
+    font-size: var(--text-caption);
+    line-height: 1.4;
   }
 
   .notice {
-    margin: var(--space-3) 0 0;
-    color: var(--success);
+    flex: none;
+    margin: 0;
+    padding: 12px var(--space-6);
+    border-top: 1px solid var(--separator);
     font-size: var(--text-callout);
+    font-weight: 500;
+    line-height: 1.4;
   }
 
   .notice.error {
-    color: var(--danger);
+    background: color-mix(in srgb, var(--danger) 12%, transparent);
   }
 </style>
