@@ -180,10 +180,17 @@
           })),
         ]).map((block) => {
           const inset = overFocus(block.start, block.span) ? FOCUS_INSET : 0;
-          const left = (block.lane / block.lanes) * 100;
-          const width = 100 / block.lanes;
+          // More than two side by side leave no room for a title in the column of a week:
+          // there they overlap like a hand of cards, and the pointed one comes to the front.
+          const cascade = dates.length > 1 && block.lanes > 2;
+          // The cards spread over the first 60 %, so even the last one keeps room for its title.
+          const left = cascade
+            ? (block.lane / (block.lanes - 1)) * 60
+            : (block.lane / block.lanes) * 100;
+          const width = cascade ? 100 - left : 100 / block.lanes;
           return {
             ...block,
+            cascade,
             left: inset ? `calc(${left}% + ${inset}px)` : `${left}%`,
             width: `calc(${width}% - ${2 + inset * 2}px)`,
           };
@@ -338,6 +345,7 @@
                 type="button"
                 class="block"
                 class:short={item.span < 60}
+                class:cascade={item.cascade}
                 class:done={item.task.isCompleted}
                 class:dragging={taskDrag.preview?.subject === item.task}
                 style:--tag={tag?.colorHex}
@@ -406,6 +414,7 @@
                 type="button"
                 class="block event"
                 class:short={block.span < 60}
+                class:cascade={block.cascade}
                 class:dragging={eventDrag.preview?.subject === occurrence}
                 style:--tag={tag?.colorHex}
                 data-block
@@ -783,10 +792,33 @@
   .block {
     container-type: inline-size;
     position: absolute;
+    /* A button centres its text: in a long block the title would be far from its hour. */
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
     min-height: 14px;
-    padding: 4px 8px;
+    padding: 2px 8px;
     line-height: 1.25;
     border-left: 3px solid var(--tag, var(--tag-fallback));
+  }
+
+  .block.cascade {
+    padding-inline: 3px;
+    box-shadow: 0 0 0 1px var(--bg-panel);
+  }
+
+  .block.cascade:is(:hover, :focus-visible) {
+    z-index: 1;
+  }
+
+  /* No room for a second line: half a tag would show under the title. */
+  .block.short .tag-name {
+    display: none;
+  }
+
+  .block.short .title {
+    white-space: nowrap;
   }
 
   /* Under an hour there is one line: it ends in «…» instead of showing half of the next. */
@@ -803,6 +835,15 @@
     height: 1px;
     overflow: hidden;
     clip-path: inset(50%);
+  }
+
+  .block .tag-name {
+    align-self: flex-start;
+    max-width: 100%;
+    margin-left: 0;
+    line-height: 14px;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .tag-name {
@@ -874,6 +915,8 @@
 
   .block .title {
     display: block;
+    flex: 0 1 auto;
+    min-height: 1lh;
     overflow: hidden;
     text-overflow: ellipsis;
   }

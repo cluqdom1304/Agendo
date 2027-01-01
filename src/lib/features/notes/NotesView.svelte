@@ -105,7 +105,7 @@
         {#key `${notes.open.id}:${notes.openInTrash}:${notes.revision}`}
           <NotePane {notes} note={notes.open} {tasks} {onPreviewTask} />
         {/key}
-      {:else}
+      {:else if notes.notes.length > 0}
         <EmptyState
           title={t.notesApp.noSelectionTitle}
           description={t.notesApp.noSelectionDescription}
@@ -155,6 +155,10 @@
   .notes {
     display: flex;
     height: 100%;
+  }
+
+  .notes > :global(.empty) {
+    flex: 1;
   }
 
   /* Narrower in a small window, so the note keeps the room. */

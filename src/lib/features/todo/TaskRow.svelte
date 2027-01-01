@@ -154,13 +154,10 @@
     {priority}
     onToggle={() => onToggle?.()}
   />
-  {#if !draft && tags.length > 0}
-    {@render tagSlot()}
-  {/if}
   <InlineTitle
     value={title}
     label={draft ? t.tasks.newTaskLabel : t.tasks.titleLabel}
-    placeholder={draft ? t.tasks.newTaskPlaceholder : ""}
+    placeholder={draft ? t.tasks.newTaskPlaceholder : t.reminders.untitled}
     completed={checked}
     focusOnMount={draft}
     {capture}
@@ -230,6 +227,9 @@
     {@render tagSlot()}
   {/if}
   <!-- After the actions: those keep their room while hidden, and the data would float mid-row. -->
+  {#if !draft && tags.length > 0}
+    {@render tagSlot()}
+  {/if}
   {#if !draft && checklistTotal > 0}
     <ChecklistProgress done={checklistDone} total={checklistTotal} />
   {/if}
@@ -573,6 +573,8 @@
     position: absolute;
     right: 0;
     pointer-events: none;
+    /* No fading out: it would happen in the new place. */
+    transition: none;
   }
 
   /* Ink, not the accent: coral is kept for what is "now" (D-101). */

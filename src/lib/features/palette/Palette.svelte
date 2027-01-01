@@ -281,10 +281,20 @@
                     stroke-linejoin="round"
                   />
                 </svg>
+              {:else if row.kind === "create"}
+                <svg viewBox="0 0 16 16" width="14" height="14">
+                  <path
+                    d="M8 3v10M3 8h10"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    stroke-linecap="round"
+                  />
+                </svg>
               {:else}
                 <svg viewBox="0 0 16 16" width="14" height="14">
                   <path
-                    d="M6 4.5L3 8l3 3.5M10 4.5L13 8l-3 3.5"
+                    d="M3 8h9M8.5 4.5L12 8l-3.5 3.5"
                     fill="none"
                     stroke="currentColor"
                     stroke-width="1.4"

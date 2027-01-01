@@ -81,7 +81,9 @@
     <CapturePreview capture={field.capture} today={field.today()} />
   </form>
 
-  {#if tasks.length === 0}
+  {#if store.status === "error"}
+    <div class="none"><strong>{t.tasks.loadFailed}</strong></div>
+  {:else if tasks.length === 0}
     <div class="none">
       <strong>{l.empty}</strong>
       <span>{l.emptyHint}</span>

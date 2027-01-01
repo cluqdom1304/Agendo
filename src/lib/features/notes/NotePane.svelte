@@ -47,7 +47,9 @@
   let title = $state(note.title);
   /** Only one popover at a time. */
   let menu = $state<OpenMenu>(null);
-  let titleInput = $state<HTMLInputElement>();
+  /** One line of the title: 32 px at 1.2. */
+  const TITLE_LINE_PX = 38;
+  let titleInput = $state<HTMLTextAreaElement>();
   let editor = $state<NoteEditor>();
   /** Text to start the new task with while its dialog is open; `null` when it is closed. */
   let taskPrefill = $state<string | null>(null);
@@ -169,12 +171,22 @@
   }
 
   function onTitleInput() {
+    if (/[\r\n]/.test(title)) title = title.replace(/\s*[\r\n]+\s*/g, " ");
     titleSaver.schedule(title);
   }
 
   // Enter and the down arrow carry on into the text, as if the title were its first line.
   function onTitleKey(event: KeyboardEvent) {
     if (event.key !== "Enter" && event.key !== "ArrowDown") return;
+    // In a title of several lines the arrow first goes down through them.
+    if (
+      event.key === "ArrowDown" &&
+      titleInput &&
+      titleInput.clientHeight > TITLE_LINE_PX * 1.5 &&
+      titleInput.selectionStart < title.length
+    ) {
+      return;
+    }
     if (event.isComposing) return;
     event.preventDefault();
     editor?.focus("start");
@@ -428,8 +440,10 @@
           onClose={closeFind}
         />
       {/if}
-      <input
+      <!-- A textarea only to wrap: a long title is read whole, but it stays one line of text. -->
+      <textarea
         class="title"
+        rows="1"
         bind:this={titleInput}
         bind:value={title}
         aria-label={t.notesApp.titleLabel}
@@ -437,8 +451,7 @@
         maxlength="200"
         readonly={inTrash}
         oninput={onTitleInput}
-        onkeydown={onTitleKey}
-      />
+        onkeydown={onTitleKey}></textarea>
       {#if !inTrash || noteTags.length > 0}
         <div class="tag-row">
           {#each noteTags as tag (tag.id)}
@@ -701,7 +714,10 @@
     font-weight: 700;
     letter-spacing: -0.025em;
     line-height: 1.2;
-    text-overflow: ellipsis;
+    field-sizing: content;
+    resize: none;
+    overflow: hidden;
+    overflow-wrap: anywhere;
     outline: none;
   }
 

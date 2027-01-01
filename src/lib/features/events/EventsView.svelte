@@ -89,14 +89,17 @@
 </div>
 
 <style>
+  /* minmax(0, …) lets a long title end in «…» instead of pushing the card off the panel. */
   .block {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 10px;
   }
 
   /* One card per event, as «Próximas» draws its items. */
   .card {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-2);
     margin: 0;
     padding: 0;

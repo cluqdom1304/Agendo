@@ -84,6 +84,39 @@ El agente registra aquí cualquier bloqueo, ambigüedad de producto o test que n
 
 ---
 
+## B-09 — Un solo nombre para las tareas sin fecha
+- **Fecha:** 2027-01-01
+- **Tarea afectada:** ninguna (propuesta del análisis UI/UX, UI-6)
+- **Tipo:** DECISION_PRODUCTO
+- **Causa:** lo mismo se llama «Por hacer» en Tareas, «Sin fecha» en el filtro y «Bandeja de entrada» en el panel; Notas tiene además otra «Bandeja de entrada» distinta.
+- **Opciones:**
+  1. Llamarlo «Sin fecha» en todas partes y dejar «Bandeja de entrada» solo para Notas.
+  2. Dejar los nombres actuales.
+- **Recomendación del agente:** opción 1.
+- **Estado:** ABIERTO
+
+## B-10 — Formulario de tarea más corto
+- **Fecha:** 2027-01-01
+- **Tarea afectada:** ninguna (propuesta del análisis UI/UX, UI-6)
+- **Tipo:** DECISION_PRODUCTO
+- **Causa:** «Nueva tarea» muestra todos los campos a la vez y hay que desplazarse para verlos.
+- **Opciones:**
+  1. Mostrar título, fecha, hora y etiqueta; el resto en «Más opciones», abierto si ya tiene datos.
+  2. Dejarlo completo.
+- **Recomendación del agente:** opción 1.
+- **Estado:** ABIERTO
+
+## B-11 — Menos secciones en la barra lateral
+- **Fecha:** 2027-01-01
+- **Tarea afectada:** ninguna (propuesta del análisis UI/UX, UI-6)
+- **Tipo:** DECISION_PRODUCTO
+- **Causa:** hay ocho, y Eventos repite lo que ya muestran Calendario y Próximas.
+- **Opciones:**
+  1. Quitar Eventos de la barra y dejarlo accesible desde Calendario y la paleta.
+  2. Mantener las ocho.
+- **Recomendación del agente:** opción 1, después de B-09 y B-10.
+- **Estado:** ABIERTO
+
 ## Resueltos
 
 ## B-08 — Nombre propio en el identificador y en lo ya publicado

@@ -126,6 +126,29 @@ describe("week view", () => {
     expect(screen.getByText("09/03/2026 – 15/03/2026")).toBeTruthy();
   });
 
+  it("keeps many overlapping tasks inside their day", async () => {
+    const tasks = Array.from({ length: 8 }, (_, index) =>
+      makeTask({
+        id: `t${index}`,
+        title: `Tarea ${index}`,
+        dueDate: "2026-03-10",
+        dueTime: "10:00",
+        durationMinutes: 60,
+      }),
+    );
+    await mount("week", tasks);
+    const blocks = [
+      ...column("2026-03-10").querySelectorAll<HTMLElement>("[data-block]"),
+    ];
+    expect(blocks).toHaveLength(8);
+    for (const block of blocks) {
+      const left = parseFloat(block.style.left);
+      const width = parseFloat(block.style.width.replace("calc(", ""));
+      expect(left + width).toBeLessThanOrEqual(100.01);
+      expect(width).toBeGreaterThanOrEqual(39.99);
+    }
+  });
+
   it("puts timed tasks in the grid and untimed ones in the all-day row", async () => {
     await mount("week", [
       makeTask({

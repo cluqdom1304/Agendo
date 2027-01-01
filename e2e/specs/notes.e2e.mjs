@@ -7,7 +7,7 @@ describe("notas", () => {
     await create.waitForClickable();
     await create.click();
 
-    const title = await $('input[aria-label="Título de la nota"]');
+    const title = await $('textarea[aria-label="Título de la nota"]');
     await title.waitForDisplayed();
     await title.setValue("Apuntes de álgebra");
     await browser.keys("Tab");

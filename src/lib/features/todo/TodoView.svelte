@@ -15,9 +15,10 @@
 
   interface Props {
     store: TasksStore;
+    onNewTask?: () => void;
   }
 
-  let { store }: Props = $props();
+  let { store, onNewTask }: Props = $props();
 
   const lastDeletion = $derived(store.undoStack.at(-1));
   /** Every open task the list shows, dated ones included. */
@@ -130,6 +131,13 @@
         <p class="view-sub">{t.tasks.pendingCount(pendingTotal)}</p>
       {/if}
     </div>
+    {#if onNewTask && !store.isEmpty}
+      <div class="view-actions">
+        <button type="button" class="btn primary" onclick={onNewTask}>
+          {t.newTask.button}
+        </button>
+      </div>
+    {/if}
   </header>
   {#if store.status === "loading" || store.status === "idle"}
     <EmptyState variant="loading" title={t.tasks.loading} />

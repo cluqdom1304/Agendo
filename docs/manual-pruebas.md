@@ -554,3 +554,6 @@ Orden sugerido; las secciones «Auditoría A2–A4», «A6–A12», «A8» y «A
 - [ ] UI-01 `[H]`: con el trackpad, seguir desplazando al llegar al final y al principio en todas las secciones, la barra lateral, las notas y los diálogos: la ventana no se mueve ni deja hueco transparente.
 - [ ] UI-02 `[H]`: bajar en una sección, ir a otra y volver: sigue donde estaba.
 - [ ] UI-03 `[H]`: abrir «Nuevo evento» y el detalle de una tarea con la ventana pequeña: los botones del pie y la ✕ se ven siempre.
+- [ ] UI-04 `[H]`: en Semana, con tres o más tareas a la misma hora, pasar el ratón por encima: la señalada se ve entera y se puede arrastrar.
+- [ ] UI-05 `[H]`: escribir un título largo en una nota: crece por líneas; Intro y la flecha abajo desde el final pasan al texto.
+- [ ] UI-06 `[H]`: «Nueva tarea» en Hoy crea la tarea en el día elegido en la tira.

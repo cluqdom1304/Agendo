@@ -68,7 +68,10 @@
   /* A floating capsule over the list, like the toast: the selection is the one thing on screen. */
   .bar {
     position: fixed;
-    left: 50%;
+    /* Both edges and auto margins: from left: 50% it could only use half the window. */
+    inset-inline: 0;
+    width: fit-content;
+    margin-inline: auto;
     bottom: 72px;
     z-index: var(--z-floating);
     display: flex;
@@ -80,8 +83,7 @@
     /* At the minimum window the actions wrap instead of leaving the screen. */
     max-width: calc(100vw - 2 * var(--space-4));
     padding: 6px 8px 6px 18px;
-    transform: translateX(-50%);
-    border-radius: var(--radius-chip);
+    border-radius: 22px;
     background: var(--bg-popover);
     box-shadow: var(--shadow-popover);
     font-size: var(--text-callout);
@@ -91,7 +93,7 @@
   @keyframes bar-in {
     from {
       opacity: 0;
-      transform: translateX(-50%) translateY(12px) scale(0.96);
+      transform: translateY(12px) scale(0.96);
     }
   }
 
@@ -130,6 +132,11 @@
   .action:active {
     transform: scale(0.96);
     transition-duration: var(--motion-instant);
+  }
+
+  select.action {
+    width: auto;
+    max-width: 120px;
   }
 
   select.action option {

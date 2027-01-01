@@ -310,6 +310,7 @@
                 onOpenNote={(noteId) => void showNote(noteId)}
                 onOpenDaily={(date) => void showDailyNote(date)}
                 onPlan={() => (dialogs.planOpen = true)}
+                onNewTask={(date) => dialogs.openNewTask(date)}
               />
             {/if}
           </ViewPanel>
@@ -322,6 +323,7 @@
                 view={viewStore}
                 onOpenTask={(taskId) => (dialogs.detailId = taskId)}
                 onOpenEvent={(eventId) => dialogs.openEvent(eventId)}
+                onNewTask={() => dialogs.openNewTask()}
               />
             {/if}
           </ViewPanel>
@@ -355,7 +357,10 @@
           </ViewPanel>
         {:else if viewStore.mode === "list"}
           <ViewPanel name="tasks" area="agenda">
-            <TodoView store={tasksStore} />
+            <TodoView
+              store={tasksStore}
+              onNewTask={() => dialogs.openNewTask()}
+            />
           </ViewPanel>
         {:else}
           <ViewPanel name="calendar" area="agenda" layout="fixed">

@@ -197,6 +197,7 @@
   }
 
   .cell {
+    container-type: inline-size;
     display: flex;
     flex-direction: column;
     gap: 2px;
@@ -322,6 +323,14 @@
     color: var(--text-secondary);
     margin-right: 4px;
     font-variant-numeric: tabular-nums;
+  }
+
+  /* In a narrow day the title matters more than its hour, which opening the task shows. */
+  @container (max-width: 110px) {
+    .chip .time,
+    .chip .tag-name {
+      display: none;
+    }
   }
 
   .tag-name {

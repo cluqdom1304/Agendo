@@ -147,7 +147,7 @@
   <Modal label={t.detail.label} closeLabel={t.detail.close} side {onClose}>
     <!-- svelte-ignore a11y_no_static_element_interactions -->
     <div class="detail" onkeydown={onKeydown}>
-      <h2 class:done tabindex="-1" data-autofocus>
+      <h2 class:done title={task.title} tabindex="-1" data-autofocus>
         {task.title || t.calendar.untitled}
       </h2>
 
@@ -377,7 +377,14 @@
     font-weight: 700;
     line-height: 1.25;
     letter-spacing: -0.02em;
+    /* A pasted paragraph must not push the facts of the task out of view. */
+    display: -webkit-box;
+    flex: none;
+    overflow: hidden;
     overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+    line-clamp: 4;
   }
 
   h2.done {

@@ -89,7 +89,9 @@
               {daysLabel(habit.days)}{habit.time ? ` · ${habit.time}` : ""}
             </span>
             <span class="streak">
-              {l.streak(habit.currentStreak)} · {l.best(habit.bestStreak)}
+              {habit.bestStreak === 0
+                ? l.noStreak
+                : `${l.streak(habit.currentStreak)} · ${l.best(habit.bestStreak)}`}
             </span>
           </button>
           <span class="cells">

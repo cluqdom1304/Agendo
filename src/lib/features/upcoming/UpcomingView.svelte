@@ -19,9 +19,11 @@
     view: ViewStore;
     onOpenTask: (taskId: string) => void;
     onOpenEvent?: (eventId: string) => void;
+    onNewTask?: () => void;
   }
 
-  let { store, eventStore, view, onOpenTask, onOpenEvent }: Props = $props();
+  let { store, eventStore, view, onOpenTask, onOpenEvent, onNewTask }: Props =
+    $props();
   const l = t.upcoming;
 
   // A window left open overnight must not keep yesterday as today.
@@ -89,9 +91,23 @@
       <h2 class="view-title">{l.title}</h2>
       <p class="view-sub">{subtitle}</p>
     </div>
+    {#if onNewTask}
+      <div class="view-actions">
+        <button type="button" class="btn primary" onclick={onNewTask}>
+          {t.newTask.button}
+        </button>
+      </div>
+    {/if}
   </header>
 
-  {#if empty}
+  {#if store.status === "error"}
+    <EmptyState
+      variant="error"
+      title={t.tasks.loadFailed}
+      actionLabel={t.tasks.retry}
+      onAction={() => void store.load()}
+    />
+  {:else if empty}
     <EmptyState title={l.emptyTitle} description={l.emptyDescription} />
   {:else}
     {#if groups.overdue.length > 0}
@@ -222,6 +238,7 @@
 
   .cards {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-2);
     min-width: 0;
     margin: 0;

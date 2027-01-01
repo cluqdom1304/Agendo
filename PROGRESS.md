@@ -742,7 +742,16 @@ Solo diseño: sin cambios de datos, IPC ni Rust. Objetivo: acercar toda la inter
 - [x] UI-4: diálogos: pie y botón de cerrar siempre a la vista, sin scroll dentro de otro en «Planificar mi día»; el detalle de tarea ya no enfoca el campo de minutos al abrirse.
 - [x] UI-5: calendario: primera hora sin cortar y bloques de menos de una hora en una sola línea; los catorce días de Hoy caben con la bandeja abierta; la barra lateral no cambia de ancho cuando se desplaza.
 - Observado: `tauri dev` comparte con la aplicación instalada la carpeta de WebView2 en `%LOCALAPPDATA%` (no la base de datos, D-53). Con opciones distintas y las dos abiertas, la de desarrollo no arranca; se evita con `WEBVIEW2_USER_DATA_FOLDER`.
-- Pendiente `[H]`: UI-01..03.
+- [x] UI-6: casos límite (títulos de 500 letras, palabras sin espacios, 6 etiquetas, 8 tareas a la misma hora, 148 tareas, base vacía y fallo de carga) a 1100×720 y 720×480, con el tema claro a 1100×720. Corregido:
+  - Textos largos: Eventos y Próximas ya no se salen de la tarjeta; el título de la nota ocupa varias líneas; el del detalle de tarea se corta a cuatro.
+  - Calendario: con más de dos tareas solapadas en Semana, los bloques se escalonan dentro de su día y el señalado pasa delante; el texto de los bloques largos va arriba; en Mes estrecho se ve el título en lugar de la hora.
+  - Tareas: las etiquetas van detrás del título, así que los títulos quedan alineados; la barra de selección cabe en una línea.
+  - Si las tareas no cargan, Hoy, Próximas y la Bandeja lo dicen en lugar de parecer vacías; Resumen ya no muestra el error técnico.
+  - Más simple: «Nueva tarea» en Hoy, Próximas y Tareas; sin controles de etiquetas ni «Notas fijadas» cuando no hay; «Sin racha todavía»; iconos de la paleta.
+  - Medido en la compilación de desarrollo con esos datos: cambiar de sección, 9–37 ms (Tareas, 83–94 ms); desplazamiento, p95 de 17 ms por fotograma.
+- Conocido: si falla todo a la vez, salen hasta tres avisos iguales.
+- Propuestas de producto pendientes de decidir: B-09, B-10 y B-11.
+- Pendiente `[H]`: UI-01..06.
 
 ## Versión 3.2.0 (2026-12-21, publicada)
 - [x] A3.2-1: auditoría de interfaz, backend y repositorio con la aplicación real; hallazgos, plan de GitHub Pages y estudio de migración a Rust en `docs/AUDITORIA-3.2.md`.

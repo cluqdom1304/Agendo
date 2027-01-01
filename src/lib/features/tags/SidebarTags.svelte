@@ -83,6 +83,9 @@
     }
     return removed;
   }
+
+  // With no tags there is nothing to filter, unless a filter was left on.
+  const filterable = $derived(tags.tags.length > 0 || !tags.isChecked(NO_TAG));
 </script>
 
 <section class="group" aria-labelledby="sidebar-tags">
@@ -108,12 +111,16 @@
       </button>
     </header>
 
-    <div class="bulk">
-      <button type="button" onclick={() => tags.showAll()}>{t.tags.all}</button>
-      <button type="button" onclick={() => tags.hideAll()}>
-        {t.tags.none}
-      </button>
-    </div>
+    {#if filterable}
+      <div class="bulk">
+        <button type="button" onclick={() => tags.showAll()}
+          >{t.tags.all}</button
+        >
+        <button type="button" onclick={() => tags.hideAll()}>
+          {t.tags.none}
+        </button>
+      </div>
+    {/if}
 
     {#if editing === "new"}
       <TagEditor
@@ -154,9 +161,11 @@
           {/if}
         </li>
       {/each}
-      <li class="separator">
-        {@render row(NO_TAG, t.tags.noTag, "", counts.get(NO_TAG) ?? 0)}
-      </li>
+      {#if filterable}
+        <li class="separator">
+          {@render row(NO_TAG, t.tags.noTag, "", counts.get(NO_TAG) ?? 0)}
+        </li>
+      {/if}
     </ul>
   </div>
 </section>

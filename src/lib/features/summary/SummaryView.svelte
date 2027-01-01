@@ -147,12 +147,12 @@
   <p class="status" role="status" aria-live="polite">{exportMessage}</p>
 
   {#if store.status === "error" && !summary}
-    <EmptyState title={l.error} description={store.error ?? ""} />
-    <div class="retry">
-      <button type="button" class="btn" onclick={() => void store.refresh()}>
-        {l.retry}
-      </button>
-    </div>
+    <EmptyState
+      variant="error"
+      title={l.error}
+      actionLabel={l.retry}
+      onAction={() => void store.refresh()}
+    />
   {:else if !summary}
     <EmptyState variant="loading" title={l.loading} />
   {:else if isQuiet(summary)}
@@ -302,11 +302,6 @@
     flex-wrap: wrap;
     justify-content: flex-end;
     min-width: 0;
-  }
-
-  .retry {
-    display: flex;
-    justify-content: center;
   }
 
   .card {

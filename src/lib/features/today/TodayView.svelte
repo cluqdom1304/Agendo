@@ -10,6 +10,7 @@
   import type { NoteSummary } from "../../types";
   import { addDays } from "../calendar/grid";
   import { upcomingGroups } from "../upcoming/upcoming";
+  import EmptyState from "../../shell/EmptyState.svelte";
   import EventRow from "../events/EventRow.svelte";
   import { isScheduled } from "../habits/habits";
   import Checkbox from "../todo/Checkbox.svelte";
@@ -37,6 +38,8 @@
     onOpenDaily: (date: string) => void;
     /** Opens «Planificar mi día». */
     onPlan?: () => void;
+    /** Opens the form of a new task on the chosen day. */
+    onNewTask?: (date: string) => void;
   }
 
   let {
@@ -50,6 +53,7 @@
     onOpenNote,
     onOpenDaily,
     onPlan,
+    onNewTask,
   }: Props = $props();
   const l = t.today;
   const OVERDUE_SHOWN = 5;
@@ -60,7 +64,6 @@
   // svelte-ignore state_referenced_locally
   let selected = $state(today);
   let pinned = $state.raw<NoteSummary[]>([]);
-  let pinnedLoaded = $state(false);
   let stripEl = $state<HTMLElement>();
 
   const longDate = new Intl.DateTimeFormat("es-ES", {
@@ -152,7 +155,6 @@
 
   async function loadPinned() {
     pinned = await notes.pinnedNotes();
-    pinnedLoaded = true;
   }
 
   onMount(() => void loadPinned());
@@ -199,6 +201,15 @@
           {t.plan.open}
         </button>
       {/if}
+      {#if onNewTask}
+        <button
+          type="button"
+          class="btn primary"
+          onclick={() => onNewTask(selected)}
+        >
+          {t.newTask.button}
+        </button>
+      {/if}
     </div>
   </header>
 
@@ -223,163 +234,180 @@
     {/each}
   </div>
 
-  <section class="banner" aria-label={l.summary}>
-    <p class="headline">{summaryText}</p>
-    {#if dayEvents.length > 0 || dayHabits.length > 0 || summary.overdue > 0}
-      <p class="pills">
-        {#if dayEvents.length > 0}
-          <span class="pill event">{t.events.summary(dayEvents.length)}</span>
+  <!-- «Nada para hoy» after a failed load would hide tasks that do exist. -->
+  {#if store.status === "error"}
+    <EmptyState
+      variant="error"
+      title={t.tasks.loadFailed}
+      actionLabel={t.tasks.retry}
+      onAction={() => void store.load()}
+    />
+  {:else}
+    <section class="banner" aria-label={l.summary}>
+      <p class="headline">{summaryText}</p>
+      {#if dayEvents.length > 0 || dayHabits.length > 0 || summary.overdue > 0}
+        <p class="pills">
+          {#if dayEvents.length > 0}
+            <span class="pill event">{t.events.summary(dayEvents.length)}</span>
+          {/if}
+          {#if dayHabits.length > 0}
+            <span class="pill habit">
+              {t.habits.todayCount(habitsDone, dayHabits.length)}
+            </span>
+          {/if}
+          {#if summary.overdue > 0}
+            <span class="pill overdue">{l.overdue(summary.overdue)}</span>
+          {/if}
+        </p>
+      {/if}
+      {#if summary.total > 0}
+        <div class="progress">
+          <div
+            class="track"
+            role="progressbar"
+            aria-valuemin={0}
+            aria-valuemax={summary.total}
+            aria-valuenow={summary.done}
+            aria-label={l.progress(summary.done, summary.total)}
+          >
+            <span class="fill" style:width="{progress}%"></span>
+          </div>
+          <span class="ratio">{l.progress(summary.done, summary.total)}</span>
+        </div>
+      {/if}
+    </section>
+
+    {#if overdueTasks.length > 0}
+      <section class="block" aria-labelledby="today-overdue">
+        <h3 id="today-overdue" class="group-label">
+          {t.upcoming.overdue}
+          <span class="count">{overdueTasks.length}</span>
+        </h3>
+        <ul class="list">
+          {#each overdueTasks.slice(0, OVERDUE_SHOWN) as task (task.id)}
+            <li class="row task" data-task-id={task.id}>
+              <TaskLine
+                title={task.title}
+                priority={task.priority}
+                checklistDone={task.checklistDone}
+                checklistTotal={task.checklistTotal}
+                dateLabel={task.dueDate
+                  ? shortDate.format(asDate(task.dueDate))
+                  : ""}
+                time={task.dueTime}
+                overdue
+                tagIds={task.tagIds}
+                checkLabel={l.markDone(task.title || t.reminders.untitled) +
+                  t.priority.suffix(task.priority)}
+                onToggle={() => void store.setCompleted(task.id, true)}
+                onOpen={() => onOpenTask(task.id)}
+              />
+            </li>
+          {/each}
+        </ul>
+        {#if overdueTasks.length > OVERDUE_SHOWN}
+          <button
+            type="button"
+            class="btn small quiet more"
+            onclick={() => view.setSection("upcoming")}
+          >
+            {l.allOverdue(overdueTasks.length)}
+          </button>
         {/if}
-        {#if dayHabits.length > 0}
-          <span class="pill habit">
+      </section>
+    {/if}
+
+    {#if dayEvents.length > 0}
+      <section class="block" aria-labelledby="today-events">
+        <h3 id="today-events" class="group-label">
+          {t.events.dayEvents}
+          <span class="count">{dayEvents.length}</span>
+        </h3>
+        <ul class="list">
+          {#each dayEvents as occurrence (occurrence.eventId + occurrence.startDate)}
+            <EventRow
+              {occurrence}
+              onOpen={(eventId) => onOpenEvent?.(eventId)}
+            />
+          {/each}
+        </ul>
+      </section>
+    {/if}
+
+    {#if dayHabits.length > 0 && habitStore}
+      <section class="block" aria-labelledby="today-habits">
+        <h3 id="today-habits" class="group-label">
+          {t.habits.today}
+          <span class="count">
             {t.habits.todayCount(habitsDone, dayHabits.length)}
           </span>
-        {/if}
-        {#if summary.overdue > 0}
-          <span class="pill overdue">{l.overdue(summary.overdue)}</span>
-        {/if}
-      </p>
+        </h3>
+        <ul class="list">
+          {#each dayHabits as habit (habit.id)}
+            {@const done = habitStore.isDone(habit.id, today)}
+            <li class="row" class:done data-habit-id={habit.id}>
+              <Checkbox
+                checked={done}
+                label={done
+                  ? t.habits.unmarkToday(habit.title)
+                  : t.habits.markToday(habit.title)}
+                onToggle={() =>
+                  void habitStore.setDone(habit, today, !done, !done)}
+              />
+              <span class="open habit">
+                <span class="title">{habit.title}</span>
+                {#if habit.currentStreak > 0}
+                  <span class="time"
+                    >{t.habits.streak(habit.currentStreak)}</span
+                  >
+                {/if}
+                {#if habit.time}<span class="time">{habit.time}</span>{/if}
+              </span>
+            </li>
+          {/each}
+        </ul>
+      </section>
     {/if}
-    {#if summary.total > 0}
-      <div class="progress">
-        <div
-          class="track"
-          role="progressbar"
-          aria-valuemin={0}
-          aria-valuemax={summary.total}
-          aria-valuenow={summary.done}
-          aria-label={l.progress(summary.done, summary.total)}
-        >
-          <span class="fill" style:width="{progress}%"></span>
-        </div>
-        <span class="ratio">{l.progress(summary.done, summary.total)}</span>
-      </div>
-    {/if}
-  </section>
 
-  {#if overdueTasks.length > 0}
-    <section class="block" aria-labelledby="today-overdue">
-      <h3 id="today-overdue" class="group-label">
-        {t.upcoming.overdue}
-        <span class="count">{overdueTasks.length}</span>
+    <section class="block" aria-labelledby="today-tasks">
+      <h3 id="today-tasks" class="group-label">
+        {isToday ? l.tasks : l.dayTasks}
+        {#if dayTasks.length > 0}
+          <span class="count">{l.pending(pending)}</span>
+        {/if}
       </h3>
-      <ul class="list">
-        {#each overdueTasks.slice(0, OVERDUE_SHOWN) as task (task.id)}
-          <li class="row task" data-task-id={task.id}>
-            <TaskLine
-              title={task.title}
-              priority={task.priority}
-              checklistDone={task.checklistDone}
-              checklistTotal={task.checklistTotal}
-              dateLabel={task.dueDate
-                ? shortDate.format(asDate(task.dueDate))
-                : ""}
-              time={task.dueTime}
-              overdue
-              tagIds={task.tagIds}
-              checkLabel={l.markDone(task.title || t.reminders.untitled) +
-                t.priority.suffix(task.priority)}
-              onToggle={() => void store.setCompleted(task.id, true)}
-              onOpen={() => onOpenTask(task.id)}
-            />
-          </li>
-        {/each}
-      </ul>
-      {#if overdueTasks.length > OVERDUE_SHOWN}
-        <button
-          type="button"
-          class="btn small quiet more"
-          onclick={() => view.setSection("upcoming")}
-        >
-          {l.allOverdue(overdueTasks.length)}
-        </button>
+      {#if dayTasks.length === 0}
+        <div class="card none">
+          <strong>{isToday ? l.noTasksTitle : l.noDayTitle}</strong>
+          <span>{isToday ? l.noTasksDescription : l.noDayTasks}</span>
+        </div>
+      {:else}
+        <ul class="list">
+          {#each dayTasks as task (task.id)}
+            <li class="row task" data-task-id={task.id}>
+              <TaskLine
+                title={task.title}
+                priority={task.priority}
+                completed={task.isCompleted}
+                checklistDone={task.checklistDone}
+                checklistTotal={task.checklistTotal}
+                time={task.dueTime ?? l.allDay}
+                overdue={!task.isCompleted && selected < today}
+                tagIds={task.tagIds}
+                checkLabel={(task.isCompleted
+                  ? l.markOpen(task.title || t.reminders.untitled)
+                  : l.markDone(task.title || t.reminders.untitled)) +
+                  t.priority.suffix(task.priority)}
+                onToggle={() =>
+                  void store.setCompleted(task.id, !task.isCompleted)}
+                onOpen={() => onOpenTask(task.id)}
+              />
+            </li>
+          {/each}
+        </ul>
       {/if}
     </section>
   {/if}
-
-  {#if dayEvents.length > 0}
-    <section class="block" aria-labelledby="today-events">
-      <h3 id="today-events" class="group-label">
-        {t.events.dayEvents}
-        <span class="count">{dayEvents.length}</span>
-      </h3>
-      <ul class="list">
-        {#each dayEvents as occurrence (occurrence.eventId + occurrence.startDate)}
-          <EventRow {occurrence} onOpen={(eventId) => onOpenEvent?.(eventId)} />
-        {/each}
-      </ul>
-    </section>
-  {/if}
-
-  {#if dayHabits.length > 0 && habitStore}
-    <section class="block" aria-labelledby="today-habits">
-      <h3 id="today-habits" class="group-label">
-        {t.habits.today}
-        <span class="count">
-          {t.habits.todayCount(habitsDone, dayHabits.length)}
-        </span>
-      </h3>
-      <ul class="list">
-        {#each dayHabits as habit (habit.id)}
-          {@const done = habitStore.isDone(habit.id, today)}
-          <li class="row" class:done data-habit-id={habit.id}>
-            <Checkbox
-              checked={done}
-              label={done
-                ? t.habits.unmarkToday(habit.title)
-                : t.habits.markToday(habit.title)}
-              onToggle={() =>
-                void habitStore.setDone(habit, today, !done, !done)}
-            />
-            <span class="open habit">
-              <span class="title">{habit.title}</span>
-              {#if habit.currentStreak > 0}
-                <span class="time">{t.habits.streak(habit.currentStreak)}</span>
-              {/if}
-              {#if habit.time}<span class="time">{habit.time}</span>{/if}
-            </span>
-          </li>
-        {/each}
-      </ul>
-    </section>
-  {/if}
-
-  <section class="block" aria-labelledby="today-tasks">
-    <h3 id="today-tasks" class="group-label">
-      {isToday ? l.tasks : l.dayTasks}
-      <span class="count">{l.pending(pending)}</span>
-    </h3>
-    {#if dayTasks.length === 0}
-      <div class="card none">
-        <strong>{isToday ? l.noTasksTitle : l.noDayTitle}</strong>
-        <span>{isToday ? l.noTasksDescription : l.noDayTasks}</span>
-      </div>
-    {:else}
-      <ul class="list">
-        {#each dayTasks as task (task.id)}
-          <li class="row task" data-task-id={task.id}>
-            <TaskLine
-              title={task.title}
-              priority={task.priority}
-              completed={task.isCompleted}
-              checklistDone={task.checklistDone}
-              checklistTotal={task.checklistTotal}
-              time={task.dueTime ?? l.allDay}
-              overdue={!task.isCompleted && selected < today}
-              tagIds={task.tagIds}
-              checkLabel={(task.isCompleted
-                ? l.markOpen(task.title || t.reminders.untitled)
-                : l.markDone(task.title || t.reminders.untitled)) +
-                t.priority.suffix(task.priority)}
-              onToggle={() =>
-                void store.setCompleted(task.id, !task.isCompleted)}
-              onOpen={() => onOpenTask(task.id)}
-            />
-          </li>
-        {/each}
-      </ul>
-    {/if}
-  </section>
 
   <section class="block" aria-labelledby="today-daily">
     <h3 id="today-daily" class="group-label">{l.daily}</h3>
@@ -411,11 +439,9 @@
     </div>
   </section>
 
-  <section class="block" aria-labelledby="today-pinned">
-    <h3 id="today-pinned" class="group-label">{l.pinned}</h3>
-    {#if pinnedLoaded && pinned.length === 0}
-      <p class="card none"><span>{l.noPinned}</span></p>
-    {:else if pinned.length > 0}
+  {#if pinned.length > 0}
+    <section class="block" aria-labelledby="today-pinned">
+      <h3 id="today-pinned" class="group-label">{l.pinned}</h3>
       <ul class="card">
         {#each pinned as note (note.id)}
           <li class="row">
@@ -435,8 +461,8 @@
           </li>
         {/each}
       </ul>
-    {/if}
-  </section>
+    </section>
+  {/if}
 </div>
 
 {#snippet chevron()}

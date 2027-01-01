@@ -602,7 +602,7 @@ export const t = {
       week: "Próximos 7 días",
     },
     priority: "Prioridad mínima",
-    priorities: ["Cualquiera", "Media o más", "Alta o más", "Urgente"],
+    priorities: ["Prioridad", "Media o más", "Alta o más", "Urgente"],
     completed: "Mostrar completadas",
     clear: "Quitar filtros",
     noneTitle: "Nada coincide con los filtros",
@@ -685,7 +685,6 @@ export const t = {
     daily: "Nota del día",
     openDaily: "Abrir la nota de hoy",
     pinned: "Notas fijadas",
-    noPinned: "No tienes notas fijadas.",
     tomorrow: "Mañana",
     strip: "Próximos 14 días",
     stripDay: (day: string, pending: number) =>
@@ -768,6 +767,7 @@ export const t = {
     everyDay: "Todos los días",
     emptyTitle: "Aún no tienes hábitos",
     emptyDescription: "Crea uno y márcalo cada día para ver tu racha.",
+    noStreak: "Sin racha todavía",
     streak: (days: number) =>
       days === 1 ? "Racha de 1 día" : `Racha de ${days} días`,
     best: (days: number) => `Mejor: ${days}`,

@@ -48,7 +48,7 @@ async function mount(
     onOpenNote: (id: string) => opened.push(`note:${id}`),
     onOpenDaily: (date: string) => opened.push(`daily:${date}`),
   });
-  return { api, opened, habitsApi, habits };
+  return { api, opened, habitsApi, habits, store };
 }
 
 describe("TodayView", () => {
@@ -141,11 +141,20 @@ describe("TodayView", () => {
     expect(opened).toEqual(["note:p0"]);
   });
 
-  it("shows an empty message without pinned notes", async () => {
+  it("leaves out the pinned notes when there are none", async () => {
     await mount([], []);
+    expect(screen.queryByText("Notas fijadas")).toBeNull();
+  });
+
+  it("does not claim the day is free when the tasks failed to load", async () => {
+    const { store } = await mount([]);
+    store.status = "error";
     await waitFor(() =>
-      expect(screen.getByText("No tienes notas fijadas.")).toBeTruthy(),
+      expect(
+        screen.getByText("No se pudieron cargar las tareas."),
+      ).toBeTruthy(),
     );
+    expect(screen.queryByText("Nada para hoy")).toBeNull();
   });
 
   it("summarizes the day with its progress and the overdue tasks", async () => {
